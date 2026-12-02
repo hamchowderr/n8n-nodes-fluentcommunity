@@ -1,0 +1,264 @@
+import type {
+	IDataObject,
+	IExecuteSingleFunctions,
+	IHttpRequestOptions,
+	INodeProperties,
+	PreSendAction,
+} from 'n8n-workflow';
+import {
+	POST_ORDER_OPTIONS,
+	POST_SIMPLE_FIELDS,
+	postLocator,
+	spaceLocator,
+} from '../../shared/descriptions';
+import {
+	getManyFields,
+	keepCurrentValues,
+	operationRouting,
+	parameterToBody,
+	simplifyField,
+} from '../../shared/routing';
+
+const show = (operation: string[]) => ({ resource: ['post'], operation });
+
+/**
+ * preSend: topic IDs arrive as text, e.g. "3, 7"; the API takes a list of
+ * numbers. A list (the current topics, kept on update) passes through.
+ */
+export const splitTopicIds: PreSendAction = async function (
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const body = (requestOptions.body as IDataObject) ?? {};
+	if (typeof body.topic_ids !== 'string') return requestOptions;
+	const ids = body.topic_ids
+		.split(',')
+		.map((id) => id.trim())
+		.filter((id) => id !== '')
+		.map(Number);
+	return { ...requestOptions, body: { ...body, topic_ids: ids } };
+};
+
+const topicIdsField: INodeProperties = {
+	displayName: 'Topic IDs',
+	name: 'topicIds',
+	type: 'string',
+	default: '',
+	placeholder: 'e.g. 3, 7',
+	description:
+		'Requires FluentCommunity Pro. Comma-separated topic IDs. Spaces that require a topic reject posts without one.',
+	routing: { send: { type: 'body', property: 'topic_ids' } },
+};
+
+const titleField: INodeProperties = {
+	displayName: 'Title',
+	name: 'title',
+	type: 'string',
+	default: '',
+	placeholder: 'e.g. Welcome to the community',
+	description: 'Used only when post titles are turned on in the community settings',
+	routing: { send: { type: 'body', property: 'title' } },
+};
+
+const messageDescription = 'The post text in Markdown. Mention a member with @username.';
+
+export const postOperations: INodeProperties = {
+	displayName: 'Operation',
+	name: 'operation',
+	type: 'options',
+	noDataExpression: true,
+	displayOptions: { show: { resource: ['post'] } },
+	options: [
+		{
+			name: 'Create',
+			value: 'create',
+			action: 'Create post',
+			description: 'Publish a post in a space as the connected user',
+			routing: operationRouting({
+				method: 'POST',
+				path: '/feeds',
+				rootProperty: 'feed',
+				simplifyFields: POST_SIMPLE_FIELDS,
+				preSend: [parameterToBody('spaceSlug', 'space'), splitTopicIds],
+			}),
+		},
+		{
+			name: 'Delete',
+			value: 'delete',
+			action: 'Delete post',
+			description: 'Permanently remove a post with its comments and reactions',
+			routing: operationRouting({ method: 'DELETE', path: '/feeds/{postId}', deleted: true }),
+		},
+		{
+			name: 'Get',
+			value: 'get',
+			action: 'Get post',
+			description: 'Retrieve a post',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/feeds/{postId}/by-id',
+				rootProperty: 'feed',
+				simplifyFields: POST_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Get Many',
+			value: 'getAll',
+			action: 'Get many posts',
+			description: 'List the posts you can see, newest first',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/feeds',
+				// Without this, a space's pinned post is left out of the list.
+				qs: { disable_sticky: 'yes' },
+				rootProperty: 'feeds.data',
+				simplifyFields: POST_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Update',
+			value: 'update',
+			action: 'Update post',
+			description: "Change a post's text, title or topics",
+			routing: operationRouting({
+				method: 'POST',
+				path: '/feeds/{postId}',
+				rootProperty: 'feed',
+				simplifyFields: POST_SIMPLE_FIELDS,
+				// The API needs the message on every update, and clears the title
+				// and topics when they are left out: send the current ones.
+				preSend: [
+					splitTopicIds,
+					keepCurrentValues(
+						'/feeds/{postId}/by-id',
+						'feed',
+						'',
+						{ message: 'message', title: 'title', topic_ids: 'topic_ids' },
+						{ context: 'edit' },
+					),
+				],
+			}),
+		},
+	],
+	default: 'get',
+};
+
+export const postFields: INodeProperties[] = [
+	{ ...spaceLocator, displayOptions: { show: show(['create']) } },
+	{ ...postLocator, displayOptions: { show: show(['delete', 'get', 'update']) } },
+	{
+		displayName: 'Message',
+		name: 'message',
+		type: 'string',
+		typeOptions: { rows: 4 },
+		default: '',
+		required: true,
+		placeholder: 'e.g. Hello everyone! **Welcome** to the community.',
+		description: messageDescription,
+		displayOptions: { show: show(['create']) },
+		routing: { send: { type: 'body', property: 'message' } },
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: { show: show(['create']) },
+		options: [titleField, topicIdsField],
+	},
+	{
+		displayName: 'Update Fields',
+		name: 'updateFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		description: 'Fields left out keep their current value',
+		displayOptions: { show: show(['update']) },
+		options: [
+			{
+				displayName: 'Message',
+				name: 'message',
+				type: 'string',
+				typeOptions: { rows: 4 },
+				default: '',
+				placeholder: 'e.g. Hello everyone! **Welcome** to the community.',
+				description: messageDescription,
+				routing: { send: { type: 'body', property: 'message' } },
+			},
+			titleField,
+			{
+				...topicIdsField,
+				description:
+					'Requires FluentCommunity Pro. Comma-separated topic IDs. Replaces the current topics.',
+			},
+		],
+	},
+	...getManyFields(show(['getAll'])),
+	{
+		displayName: 'Filters',
+		name: 'filters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		displayOptions: { show: show(['getAll']) },
+		options: [
+			{
+				displayName: 'Author User ID',
+				name: 'userId',
+				type: 'number',
+				default: 0,
+				placeholder: 'e.g. 42',
+				description: "Only posts by this WordPress user. Find it in the member's data.",
+				routing: { send: { type: 'query', property: 'user_id' } },
+			},
+			{
+				displayName: 'Search',
+				name: 'search',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. onboarding',
+				description: 'Matches the post text',
+				routing: { send: { type: 'query', property: 'search' } },
+			},
+			{
+				displayName: 'Space Name or ID',
+				name: 'space',
+				type: 'options',
+				typeOptions: { loadOptionsMethod: 'getSpaces' },
+				default: '',
+				description:
+					'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
+				routing: { send: { type: 'query', property: 'space' } },
+			},
+			{
+				displayName: 'Topic Slug',
+				name: 'topicSlug',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. announcements',
+				description: 'Requires FluentCommunity Pro. Only posts with this topic.',
+				routing: { send: { type: 'query', property: 'topic_slug' } },
+			},
+		],
+	},
+	{
+		displayName: 'Sort',
+		name: 'sort',
+		type: 'collection',
+		placeholder: 'Add Sort',
+		default: {},
+		displayOptions: { show: show(['getAll']) },
+		options: [
+			{
+				displayName: 'Order By',
+				name: 'orderBy',
+				type: 'options',
+				options: POST_ORDER_OPTIONS,
+				default: 'latest',
+				routing: { send: { type: 'query', property: 'order_by_type' } },
+			},
+		],
+	},
+	simplifyField(show(['create', 'get', 'getAll', 'update'])),
+];
