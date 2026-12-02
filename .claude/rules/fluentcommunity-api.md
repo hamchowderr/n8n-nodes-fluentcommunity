@@ -1,0 +1,18 @@
+---
+paths: ["nodes/**", "credentials/**", "test/**", "docs/research/**"]
+---
+# FluentCommunity API facts
+
+The facts every request has to respect. Full detail and sources: `docs/research/`. Add each newly verified quirk to the list below, with the date and how it was verified.
+
+- Docs: https://github.com/WPManageNinja/fluent-community-developer-docs (`docs/restapi/`, one page and one OpenAPI file per route, source-verified). The free plugin source (wordpress.org, `fluent-community`) is the tiebreaker: routes in `app/Http/Routes/api.php`, course routes under `Modules/Course`.
+- Auth: WordPress application password over HTTP Basic, against `{site}/wp-json/fluent-community/v2`. The username is the WP login, not the email. Plain-permalink sites need `?rest_route=`. Credential test: `GET /feeds/bookmarks` (needs a logged-in portal user, so a stripped Authorization header fails it).
+- Authorization is FluentCommunity's own policies, not WordPress roles: `PortalPolicy` (portal access; non-GET needs a logged-in user), `SpacePolicy` (per-space roles), `AdminPolicy` (community admin, which is not the same as a WordPress administrator), `CourseAdminPolicy`. Most GET routes also answer guests, so a missing login shows up as missing data rather than a 401.
+- Spaces are addressed by slug in most routes (`/spaces/{spaceSlug}/...`); a few by-ID twins exist. Members are addressed by username for profile routes and by WordPress user ID for member and space-member writes. The API calls posts "feeds"; the UI says "Post".
+- Pagination: `page` + `per_page` in the query string, `per_page` capped at 100 by the `fluent_community/max_per_page` filter. Most lists are Laravel paginators wrapped in a resource key (`spaces.data`, `members.data`). `GET /feeds` has no real total: it returns `has_more` and an estimated `total`. Post comments are not paginated.
+- Errors: WPFluent `sendError` turns any code under 400 into 422, so "not found" and business failures usually arrive as 422 (sometimes 404) with only `message`. Validation errors are 422 with a field → rule → message map. Some routes report a failure as HTTP 200 with only `message`.
+- Verified quirks (add each one as it is found, with the date and how it was verified):
+  - Create Space reads its fields from a nested `space` object; Update Space reads them from a nested `data` object and returns no space (source 2.16.0, 2026-12-02).
+  - Create and Update Post require `message`; Update Comment requires `comment` (source 2.16.0, 2026-12-02).
+
+- Pro operations: every operation that needs FluentCommunity Pro says so at the start of its description ("Requires FluentCommunity Pro."), and a 404 `rest_no_route` on a Pro route becomes "This operation needs FluentCommunity Pro".
