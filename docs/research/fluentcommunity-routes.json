@@ -1,0 +1,1928 @@
+[
+	{
+		"m": "GET",
+		"p": "/activities",
+		"module": "activity",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/all_space_courses",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/auth-settings",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/auth-settings",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/certificates/images",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/certificates/issued",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/certificates/issued/{id}/manual",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "PUT",
+		"p": "/admin/certificates/issued/{id}/manual",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/certificates/issued/{id}/reinstate",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/certificates/issued/{id}/reissue",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/certificates/issued/{id}/revoke",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/certificates/issued/{id}/suspend",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/certificates/manual",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/certificates/manual",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/certificates/manual/fields",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/certificates/templates",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/certificates/templates",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "DELETE",
+		"p": "/admin/certificates/templates/{id}",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/certificates/templates/{id}",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "PUT",
+		"p": "/admin/certificates/templates/{id}",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/certificates/templates/{id}/publish",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/certificates/users/lookup",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/course-reviews",
+		"module": "course-reviews",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/course-reviews/courses",
+		"module": "course-reviews",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/course-reviews/settings",
+		"module": "course-reviews",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/course-reviews/settings",
+		"module": "course-reviews",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/admin/courses/{course_id}",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "PUT",
+		"p": "/admin/courses/{course_id}",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/certificate-backfill",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/certificate-backfill",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/certificate-settings",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/certificate-settings",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/comments",
+		"module": "comments",
+		"pro": false
+	},
+	{
+		"m": "PUT",
+		"p": "/admin/courses/{course_id}/copy-section",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/duplicate",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/export/quiz-results",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/export/students",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/instructors/search",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/lessons",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/lessons",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/admin/courses/{course_id}/lessons/{lesson_id}",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/lessons/{lesson_id}",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "PATCH",
+		"p": "/admin/courses/{course_id}/lessons/{lesson_id}",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "PUT",
+		"p": "/admin/courses/{course_id}/lessons/{lesson_id}",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/lessons/{lesson_id}/duplicate",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/links",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "PUT",
+		"p": "/admin/courses/{course_id}/lockscreens",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/meta-settings",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "PUT",
+		"p": "/admin/courses/{course_id}/move-lesson",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/quiz-results",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/quiz-results/{quiz_id}",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/quiz-results/{quiz_id}/extra-attempt",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/quiz-results/{quiz_id}/grade",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/sections",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/sections",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "PATCH",
+		"p": "/admin/courses/{course_id}/sections/indexes",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/admin/courses/{course_id}/sections/{section_id}",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/sections/{section_id}",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "PATCH",
+		"p": "/admin/courses/{course_id}/sections/{section_id}",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "PUT",
+		"p": "/admin/courses/{course_id}/sections/{section_id}",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "PATCH",
+		"p": "/admin/courses/{course_id}/sections/{section_id}/indexes",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/students",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/students",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/students/bulk-add",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/students/bulk-import",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/students/resolve-crm-tag",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/students/schedule",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/admin/courses/{course_id}/students/{student_id}",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/admin/courses/{course_id}/students/{student_id}/progress",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/users/search",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/courses/{course_id}/welcome-banner",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/courses/{course_id}/welcome-banner",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/custom-profile-fields",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/custom-profile-fields",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/email-settings",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/email-settings",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/general",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/general",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/leaderboards/levels",
+		"module": "leaderboard",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/leaderboards/levels",
+		"module": "leaderboard",
+		"pro": true
+	},
+	{
+		"m": "DELETE",
+		"p": "/admin/license",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/license",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/license",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/links",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "DELETE",
+		"p": "/admin/links/{id}",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/managers",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/managers",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "DELETE",
+		"p": "/admin/managers/{user_id}",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/messaging-setting",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/messaging-setting",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/on-boardings",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/on-boardings",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/on-boardings/change-slug",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/profile-link-providers",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/profile-link-providers",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/push-settings",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/push-settings",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/pwa-settings",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/pwa-settings",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "DELETE",
+		"p": "/admin/site-icon",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/site-icon",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/storage-settings",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/storage-settings",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/admin/topics",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/topics",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/topics/config",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/topics/reorder",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "DELETE",
+		"p": "/admin/topics/{topic_id}",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/user-badges",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/user-badges",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/users",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/webhooks",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/admin/webhooks",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "DELETE",
+		"p": "/admin/webhooks/{id}",
+		"module": "admin",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/admin/welcome-banner",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/admin/welcome-banner",
+		"module": "admin",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/cart/products/create",
+		"module": "cart",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/cart/products/search",
+		"module": "cart",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/cart/spaces/{spaceId}/paywalls",
+		"module": "cart",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/cart/spaces/{spaceId}/paywalls",
+		"module": "cart",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/cart/spaces/{spaceId}/paywalls",
+		"module": "cart",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/certificates/mine",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/certificates/mine/{credential}",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/certificates/mine/{credential}/open-badge",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/certificates/open-badges/holder/{credential}",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/certificates/open-badges/issuer",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/certificates/open-badges/keys/{kid}",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/certificates/open-badges/status/{listNumber}",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/certificates/verify/{credential}",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "PUT",
+		"p": "/certificates/{credential}/visibility",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/comments/{comment_id}/reactions",
+		"module": "reactions",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/comments/{id}",
+		"module": "comments",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/courses",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/courses/all-courses",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/courses/{course_id}",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/courses/{course_id}/enroll",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "PUT",
+		"p": "/courses/{course_id}/lessons/{lesson_id}/completion",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/courses/{course_id}/lessons/{lesson_id}/quiz/result",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/courses/{course_id}/lessons/{lesson_id}/quiz/start",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/courses/{course_id}/lessons/{lesson_id}/quiz/submit",
+		"module": "courses",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/courses/{course_id}/lessons/{lesson_id}/video-watched",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/courses/{course_id}/progress",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/courses/{course_id}/reviews",
+		"module": "course-reviews",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/courses/{course_id}/reviews",
+		"module": "course-reviews",
+		"pro": true
+	},
+	{
+		"m": "DELETE",
+		"p": "/courses/{course_id}/reviews/{review_id}",
+		"module": "course-reviews",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/courses/{course_slug}/by-slug",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/courses/{course_slug}/lessons/{lesson_slug}/by-slug",
+		"module": "courses",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/documents",
+		"module": "documents",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/documents/delete",
+		"module": "documents",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/documents/update",
+		"module": "documents",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/documents/upload",
+		"module": "documents",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/feeds",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/feeds",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/feeds/batch",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/feeds/bookmarks",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/feeds/links",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/feeds/links",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/feeds/markdown-preview",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/feeds/media-upload",
+		"module": "media",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/feeds/oembed",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/feeds/ticker",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/feeds/ticker-updates",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/feeds/welcome-banner",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/feeds/{feed_id}",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "PATCH",
+		"p": "/feeds/{feed_id}",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/feeds/{feed_id}",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/feeds/{feed_id}/apps/survey-vote",
+		"module": "reactions",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/feeds/{feed_id}/apps/survey-voters/{option_slug}",
+		"module": "reactions",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/feeds/{feed_id}/by-id",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/feeds/{feed_id}/comments",
+		"module": "comments",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/feeds/{feed_id}/comments",
+		"module": "comments",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/feeds/{feed_id}/comments/{comment_id}",
+		"module": "comments",
+		"pro": false
+	},
+	{
+		"m": "PATCH",
+		"p": "/feeds/{feed_id}/comments/{comment_id}",
+		"module": "comments",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/feeds/{feed_id}/comments/{comment_id}",
+		"module": "comments",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/feeds/{feed_id}/comments/{comment_id}/reactions",
+		"module": "reactions",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/feeds/{feed_id}/media-preview",
+		"module": "media",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/feeds/{feed_id}/react",
+		"module": "reactions",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/feeds/{feed_id}/reactions",
+		"module": "reactions",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/feeds/{feed_id}/reactions/toggle",
+		"module": "reactions",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/feeds/{feed_slug}/by-slug",
+		"module": "feeds",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/fluent-player/audio-media/{media_id}",
+		"module": "media",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/fluent-player/video-content/{media_id}",
+		"module": "media",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/fluent-player/video-upload",
+		"module": "media",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/giphy",
+		"module": "giphy",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/insights/cards/{card}",
+		"module": "insights",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/insights/cards/{card}/export",
+		"module": "insights",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/insights/pages",
+		"module": "insights",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/insights/pages/{page}",
+		"module": "insights",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/invitations",
+		"module": "invitations",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/invitations",
+		"module": "invitations",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/invitations/link",
+		"module": "invitations",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/invitations/{invitation_id}",
+		"module": "invitations",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/invitations/{invitation_id}/resend",
+		"module": "invitations",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/leaderboard",
+		"module": "leaderboard",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/media-gallery/{spaceSlug}",
+		"module": "media",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/members",
+		"module": "members",
+		"pro": false
+	},
+	{
+		"m": "PATCH",
+		"p": "/members/{user_id}",
+		"module": "members",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/members/{user_id}/content-summary",
+		"module": "members",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/members/{user_id}/moderation-note",
+		"module": "members",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/members/{user_id}/purge-content",
+		"module": "members",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/members/{user_id}/quick-actions",
+		"module": "members",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/migrations",
+		"module": "migrations",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/migrations/buddypress/config",
+		"module": "migrations",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/migrations/buddypress/start",
+		"module": "migrations",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/migrations/buddypress/status",
+		"module": "migrations",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/moderation/config",
+		"module": "reports",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/moderation/report",
+		"module": "reports",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/moderation/reports",
+		"module": "reports",
+		"pro": true
+	},
+	{
+		"m": "DELETE",
+		"p": "/moderation/reports/{report_id}",
+		"module": "reports",
+		"pro": true
+	},
+	{
+		"m": "PUT",
+		"p": "/moderation/reports/{report_id}",
+		"module": "reports",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/notifications",
+		"module": "notifications",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/notifications/mark-all-read",
+		"module": "notifications",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/notifications/mark-read/{feed_id}/by-feed-id",
+		"module": "notifications",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/notifications/mark-read/{notification_id}",
+		"module": "notifications",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/notifications/mark-read/{notification_id}/single",
+		"module": "notifications",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/notifications/unread",
+		"module": "notifications",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/options/app-vars",
+		"module": "options",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/options/menu-items",
+		"module": "options",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/options/sidebar-menu-html",
+		"module": "options",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/profile/{userId}/toggle-follow",
+		"module": "profile",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/profile/{username}",
+		"module": "profile",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/profile/{username}",
+		"module": "profile",
+		"pro": false
+	},
+	{
+		"m": "PUT",
+		"p": "/profile/{username}",
+		"module": "profile",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/profile/{username}/block",
+		"module": "profile",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/profile/{username}/blocked-users",
+		"module": "profile",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/profile/{username}/certificates",
+		"module": "certificates",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/profile/{username}/change-password",
+		"module": "profile",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/profile/{username}/comments",
+		"module": "comments",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/profile/{username}/courses",
+		"module": "profile",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/profile/{username}/crm-contact",
+		"module": "profile",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/profile/{username}/crm-contact/lists",
+		"module": "profile",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/profile/{username}/crm-contact/tags",
+		"module": "profile",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/profile/{username}/crm-options",
+		"module": "profile",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/profile/{username}/follow",
+		"module": "profile",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/profile/{username}/followers",
+		"module": "profile",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/profile/{username}/followings",
+		"module": "profile",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/profile/{username}/memberships",
+		"module": "profile",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/profile/{username}/notification",
+		"module": "profile",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/profile/{username}/notification-preferences",
+		"module": "profile",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/profile/{username}/notification-preferences",
+		"module": "profile",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/profile/{username}/reconfirm-email",
+		"module": "profile",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/profile/{username}/spaces",
+		"module": "profile",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/profile/{username}/unblock",
+		"module": "profile",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/profile/{username}/unfollow",
+		"module": "profile",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/scheduled-posts",
+		"module": "feeds",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/scheduled-posts/publish/{feed_id}",
+		"module": "feeds",
+		"pro": true
+	},
+	{
+		"m": "PUT",
+		"p": "/scheduled-posts/{feed_id}",
+		"module": "feeds",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/search",
+		"module": "search",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/settings/color-config",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/color-config",
+		"module": "settings",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/settings/crm-tagging-config",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/crm-tagging-config",
+		"module": "settings",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/settings/customization-settings",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/customization-settings",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/settings/features",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/features",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/settings/fluent-event-settings",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/fluent-event-settings",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/settings/fluent-player-settings",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/fluent-player-settings",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/settings/followers/config",
+		"module": "settings",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/settings/followers/config",
+		"module": "settings",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/settings/getting-started",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/getting-started",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/install_plugin",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/settings/mcp",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/mcp",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/mcp/enable-hub",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/mcp/install-adapter",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/settings/menu-settings",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/menu-settings",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/settings/privacy-settings",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/privacy-settings",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/settings/reorder",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/settings/reorder",
+		"module": "settings",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/settings/snippets-settings",
+		"module": "settings",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/settings/snippets-settings",
+		"module": "settings",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/spaces",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/spaces",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/spaces/all-spaces",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/spaces/discover",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/spaces/space_groups",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/space_groups",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "PATCH",
+		"p": "/spaces/space_groups/move-space",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "PATCH",
+		"p": "/spaces/space_groups/re-index",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "PATCH",
+		"p": "/spaces/space_groups/re-index-spaces",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/spaces/space_groups/{id}",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "PUT",
+		"p": "/spaces/space_groups/{id}",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/spaces/users/search",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/spaces/{spaceId}/by-id",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "PUT",
+		"p": "/spaces/{spaceId}/by-id",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "DELETE",
+		"p": "/spaces/{spaceSlug}",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/spaces/{spaceSlug}/by-slug",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "PUT",
+		"p": "/spaces/{spaceSlug}/by-slug",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/spaces/{spaceSlug}/email-pref",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/{spaceSlug}/email-pref",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/{spaceSlug}/join",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/{spaceSlug}/leave",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/{spaceSlug}/links",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/spaces/{spaceSlug}/lockscreens",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "PUT",
+		"p": "/spaces/{spaceSlug}/lockscreens",
+		"module": "spaces",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/{spaceSlug}/mark-seen",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/spaces/{spaceSlug}/members",
+		"module": "members",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/{spaceSlug}/members",
+		"module": "members",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/{spaceSlug}/members/bulk-add",
+		"module": "members",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/{spaceSlug}/members/bulk-import",
+		"module": "members",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/{spaceSlug}/members/remove",
+		"module": "members",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/{spaceSlug}/members/resolve-crm-tag",
+		"module": "members",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/spaces/{spaceSlug}/meta-settings",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/spaces/{spaceSlug}/pages",
+		"module": "spaces",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/{spaceSlug}/pages",
+		"module": "spaces",
+		"pro": true
+	},
+	{
+		"m": "PATCH",
+		"p": "/spaces/{spaceSlug}/pages/re-index",
+		"module": "spaces",
+		"pro": true
+	},
+	{
+		"m": "DELETE",
+		"p": "/spaces/{spaceSlug}/pages/{pageId}",
+		"module": "spaces",
+		"pro": true
+	},
+	{
+		"m": "PUT",
+		"p": "/spaces/{spaceSlug}/pages/{pageId}",
+		"module": "spaces",
+		"pro": true
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/{spaceSlug}/pages/{pageId}/duplicate",
+		"module": "spaces",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/spaces/{spaceSlug}/pages/{pageSlug}",
+		"module": "spaces",
+		"pro": true
+	},
+	{
+		"m": "GET",
+		"p": "/spaces/{spaceSlug}/primary-menu",
+		"module": "spaces",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/spaces/{spaceSlug}/primary-menu",
+		"module": "spaces",
+		"pro": false
+	}
+]
