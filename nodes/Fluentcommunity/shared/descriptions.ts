@@ -191,6 +191,36 @@ export const commentLocator: INodeProperties = {
 	],
 };
 
+/** A course, by ID. Course routes take the numeric ID. */
+export const courseLocator: INodeProperties = {
+	displayName: 'Course',
+	name: 'courseId',
+	type: 'resourceLocator',
+	default: { mode: 'list', value: '' },
+	required: true,
+	modes: [
+		{
+			displayName: 'From List',
+			name: 'list',
+			type: 'list',
+			placeholder: 'Select a course...',
+			typeOptions: { searchListMethod: 'searchCourses', searchable: true },
+		},
+		{
+			displayName: 'By ID',
+			name: 'id',
+			type: 'string',
+			placeholder: 'e.g. 14',
+			validation: [
+				{
+					type: 'regex',
+					properties: { regex: '^[0-9]+$', errorMessage: 'Enter a number, e.g. 14' },
+				},
+			],
+		},
+	],
+};
+
 export const MEMBER_STATUS_OPTIONS = [
 	{ name: 'Active', value: 'active' },
 	{ name: 'Blocked', value: 'blocked', description: 'Hides their posts and comments' },
@@ -277,6 +307,20 @@ export const COMMENT_SIMPLE_FIELDS = [
 	'message',
 	'status',
 	'reactions_count',
+	'created_at',
+	'updated_at',
+];
+
+/** Fields kept by 'Simplify' for courses. */
+export const COURSE_SIMPLE_FIELDS = [
+	'id',
+	'title',
+	'slug',
+	'status',
+	'privacy',
+	'description',
+	'students_count',
+	'created_by',
 	'created_at',
 	'updated_at',
 ];

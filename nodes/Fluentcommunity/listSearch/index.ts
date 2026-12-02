@@ -132,6 +132,12 @@ export const listSearch = {
 		extraQs: { disable_sticky: 'yes' },
 	}),
 	searchComments,
+	searchCourses: makeSearch({
+		endpoint: '/admin/courses',
+		dataPath: 'courses.data',
+		label: (r) => `${String(r.title)} (#${String(r.id)})`,
+		value: (r) => String(r.id),
+	}),
 };
 
 const OPTIONS_PAGE_SIZE = 100;

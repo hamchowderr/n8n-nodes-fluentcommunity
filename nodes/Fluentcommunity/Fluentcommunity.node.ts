@@ -1,6 +1,8 @@
 import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
 import { listSearch, loadOptions } from './listSearch';
 import { commentFields, commentOperations } from './resources/comment';
+import { courseFields, courseOperations } from './resources/course';
+import { courseStudentFields, courseStudentOperations } from './resources/courseStudent';
 import { memberFields, memberOperations } from './resources/member';
 import { postFields, postOperations } from './resources/post';
 import { spaceFields, spaceOperations } from './resources/space';
@@ -42,6 +44,8 @@ export class Fluentcommunity implements INodeType {
 				noDataExpression: true,
 				options: [
 					{ name: 'Comment', value: 'comment' },
+					{ name: 'Course', value: 'course' },
+					{ name: 'Course Student', value: 'courseStudent' },
 					{ name: 'Member', value: 'member' },
 					{ name: 'Post', value: 'post' },
 					{ name: 'Space', value: 'space' },
@@ -51,6 +55,10 @@ export class Fluentcommunity implements INodeType {
 			},
 			commentOperations,
 			...commentFields,
+			courseOperations,
+			...courseFields,
+			courseStudentOperations,
+			...courseStudentFields,
 			memberOperations,
 			...memberFields,
 			postOperations,
