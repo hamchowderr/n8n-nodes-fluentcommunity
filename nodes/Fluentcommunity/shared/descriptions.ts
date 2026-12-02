@@ -161,6 +161,36 @@ export const postLocator: INodeProperties = {
 	],
 };
 
+/** A comment on the chosen post, by ID. The list shows that post's comments. */
+export const commentLocator: INodeProperties = {
+	displayName: 'Comment',
+	name: 'commentId',
+	type: 'resourceLocator',
+	default: { mode: 'list', value: '' },
+	required: true,
+	modes: [
+		{
+			displayName: 'From List',
+			name: 'list',
+			type: 'list',
+			placeholder: 'Select a comment...',
+			typeOptions: { searchListMethod: 'searchComments', searchable: true },
+		},
+		{
+			displayName: 'By ID',
+			name: 'id',
+			type: 'string',
+			placeholder: 'e.g. 512',
+			validation: [
+				{
+					type: 'regex',
+					properties: { regex: '^[0-9]+$', errorMessage: 'Enter a number, e.g. 512' },
+				},
+			],
+		},
+	],
+};
+
 export const MEMBER_STATUS_OPTIONS = [
 	{ name: 'Active', value: 'active' },
 	{ name: 'Blocked', value: 'blocked', description: 'Hides their posts and comments' },
@@ -236,4 +266,17 @@ export const POST_ORDER_OPTIONS = [
 		value: 'unanswered',
 		description: 'Only posts without comments, newest first',
 	},
+];
+
+/** Fields kept by 'Simplify' for comments. */
+export const COMMENT_SIMPLE_FIELDS = [
+	'id',
+	'post_id',
+	'parent_id',
+	'user_id',
+	'message',
+	'status',
+	'reactions_count',
+	'created_at',
+	'updated_at',
 ];
