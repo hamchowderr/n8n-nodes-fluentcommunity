@@ -71,7 +71,7 @@
 # - linear.api_key  → use LINEAR_API_KEY env var instead
 # - github.token    → use GITHUB_TOKEN env var instead
 
+# sync.remote: "chowderr/fluentcommunity"
+
 sync:
-    remote: "git+https://github.com/hamchowderr/n8n-nodes-fluentcommunity"
-agents:
-    file: BEADS-AGENTS-TMP.md
+    remote: "https://doltremoteapi.dolthub.com/chowderr/fluentcommunity"
