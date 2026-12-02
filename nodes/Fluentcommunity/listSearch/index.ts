@@ -53,6 +53,10 @@ function makeSearch(spec: SearchSpec) {
 	};
 }
 
+function memberLabel(record: IDataObject): string {
+	return `${String(record.display_name ?? record.username)} (@${String(record.username)})`;
+}
+
 export const listSearch = {
 	searchSpaces: makeSearch({
 		endpoint: '/spaces/all-spaces',
@@ -60,5 +64,17 @@ export const listSearch = {
 		label: (r) => `${String(r.title)} (${String(r.slug)})`,
 		value: (r) => String(r.slug),
 		localFilter: true,
+	}),
+	searchMembers: makeSearch({
+		endpoint: '/members',
+		dataPath: 'members.data',
+		label: memberLabel,
+		value: (r) => String(r.username),
+	}),
+	searchUsers: makeSearch({
+		endpoint: '/members',
+		dataPath: 'members.data',
+		label: memberLabel,
+		value: (r) => String(r.user_id),
 	}),
 };

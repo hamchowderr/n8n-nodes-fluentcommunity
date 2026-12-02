@@ -55,6 +55,104 @@ export const spaceLocator: INodeProperties = {
 	],
 };
 
+/** A community member, addressed by username (the profile routes take it). */
+export const memberLocator: INodeProperties = {
+	displayName: 'Member',
+	name: 'username',
+	type: 'resourceLocator',
+	default: { mode: 'list', value: '' },
+	required: true,
+	modes: [
+		{
+			displayName: 'From List',
+			name: 'list',
+			type: 'list',
+			placeholder: 'Select a member...',
+			typeOptions: { searchListMethod: 'searchMembers', searchable: true },
+		},
+		{
+			displayName: 'By Username',
+			name: 'username',
+			type: 'string',
+			placeholder: 'e.g. nathan',
+		},
+		{
+			displayName: 'By URL',
+			name: 'url',
+			type: 'string',
+			placeholder: 'e.g. https://example.com/portal/u/nathan/',
+			validation: [
+				{
+					type: 'regex',
+					properties: {
+						regex: '^https?://.+/u/[^/?#]+',
+						errorMessage: 'Enter the address of a profile page, e.g. .../u/nathan/',
+					},
+				},
+			],
+			extractValue: { type: 'regex', regex: '/u/([^/?#]+)' },
+		},
+	],
+};
+
+/**
+ * A WordPress user, by user ID. Adding someone to a space or a course takes
+ * the WordPress user ID, and works for users who have no community profile yet.
+ */
+export const userLocator: INodeProperties = {
+	displayName: 'User',
+	name: 'userId',
+	type: 'resourceLocator',
+	default: { mode: 'list', value: '' },
+	required: true,
+	modes: [
+		{
+			displayName: 'From List',
+			name: 'list',
+			type: 'list',
+			placeholder: 'Select a member...',
+			typeOptions: { searchListMethod: 'searchUsers', searchable: true },
+		},
+		{
+			displayName: 'By WordPress User ID',
+			name: 'id',
+			type: 'string',
+			placeholder: 'e.g. 42',
+			validation: [
+				{
+					type: 'regex',
+					properties: { regex: '^[0-9]+$', errorMessage: 'Enter a number, e.g. 42' },
+				},
+			],
+		},
+	],
+};
+
+export const MEMBER_STATUS_OPTIONS = [
+	{ name: 'Active', value: 'active' },
+	{ name: 'Blocked', value: 'blocked', description: 'Hides their posts and comments' },
+	{ name: 'Pending', value: 'pending', description: 'Waiting for approval' },
+];
+
+export const SORT_DIRECTION_OPTIONS = [
+	{ name: 'Ascending', value: 'ASC' },
+	{ name: 'Descending', value: 'DESC' },
+];
+
+/** Fields kept by 'Simplify' for members. */
+export const MEMBER_SIMPLE_FIELDS = [
+	'user_id',
+	'username',
+	'display_name',
+	'status',
+	'is_verified',
+	'total_points',
+	'avatar',
+	'last_activity',
+	'created_at',
+	'permalink',
+];
+
 export const SPACE_PRIVACY_OPTIONS = [
 	{ name: 'Private', value: 'private', description: 'Anyone can find it; members see the posts' },
 	{ name: 'Public', value: 'public', description: 'Anyone with portal access sees the posts' },

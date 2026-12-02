@@ -345,3 +345,24 @@ export function addToBody(values: IDataObject): PreSendAction {
 		};
 	};
 }
+
+/**
+ * preSend factory: puts a parameter's value (a resource locator's extracted
+ * value, or a plain value) into the request body under `property`. Used where
+ * the API takes an ID in the body rather than the path.
+ */
+export function parameterToBody(name: string, property: string): PreSendAction {
+	return async function (
+		this: IExecuteSingleFunctions,
+		requestOptions: IHttpRequestOptions,
+	): Promise<IHttpRequestOptions> {
+		const value = await resolveIdParameter.call(this, name);
+		return {
+			...requestOptions,
+			body: {
+				...((requestOptions.body as IDataObject) ?? {}),
+				[property]: decodeURIComponent(value),
+			},
+		};
+	};
+}
