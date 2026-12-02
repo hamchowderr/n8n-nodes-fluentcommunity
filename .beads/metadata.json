@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "fluentcommunity",
+  "project_id": "4226d112-33cb-4465-a5fa-7d9144f28d68"
+}
