@@ -1,0 +1,55 @@
+{
+  "name": "n8n-nodes-fluentcommunity",
+  "version": "0.1.0",
+  "description": "n8n community node for FluentCommunity (WordPress community, forum and course plugin)",
+  "license": "MIT",
+  "homepage": "https://github.com/hamchowderr/n8n-nodes-fluentcommunity",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "fluentcommunity",
+    "wordpress",
+    "community"
+  ],
+  "author": {
+    "name": "chowderr",
+    "email": "admin@otakusolutions.io"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hamchowderr/n8n-nodes-fluentcommunity.git"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/FluentcommunityApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Fluentcommunity/Fluentcommunity.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "*",
+    "@types/node": "22.20.7",
+    "eslint": "9.32.0",
+    "prettier": "3.6.2",
+    "release-it": "^21.1.0",
+    "typescript": "5.9.2"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
