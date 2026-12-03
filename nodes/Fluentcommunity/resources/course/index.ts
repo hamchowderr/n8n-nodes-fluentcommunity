@@ -1,6 +1,11 @@
 import type { INodeProperties } from 'n8n-workflow';
 import { COURSE_SIMPLE_FIELDS, courseLocator } from '../../shared/descriptions';
-import { getManyFields, operationRouting, simplifyField } from '../../shared/routing';
+import {
+	getManyFields,
+	keepCurrentValues,
+	operationRouting,
+	simplifyField,
+} from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['course'], operation });
 
@@ -11,6 +16,29 @@ export const courseOperations: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['course'] } },
 	options: [
+		{
+			name: 'Create',
+			value: 'create',
+			action: 'Create course',
+			description: 'Add a new course, as a draft unless you set its status',
+			routing: operationRouting({
+				method: 'POST',
+				path: '/admin/courses',
+				rootProperty: 'course',
+				simplifyFields: COURSE_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Delete',
+			value: 'delete',
+			action: 'Delete course',
+			description: 'Permanently remove a course with its lessons, comments and student enrollments',
+			routing: operationRouting({
+				method: 'DELETE',
+				path: '/admin/courses/{courseId}',
+				deleted: true,
+			}),
+		},
 		{
 			name: 'Get',
 			value: 'get',
@@ -35,12 +63,189 @@ export const courseOperations: INodeProperties = {
 				simplifyFields: COURSE_SIMPLE_FIELDS,
 			}),
 		},
+		{
+			name: 'Update',
+			value: 'update',
+			action: 'Update course',
+			description: "Change a course's title, description, type, privacy or status",
+			routing: operationRouting({
+				method: 'PUT',
+				path: '/admin/courses/{courseId}',
+				rootProperty: 'course',
+				simplifyFields: COURSE_SIMPLE_FIELDS,
+				// The API needs all five on every update: send the current ones.
+				preSend: [
+					keepCurrentValues('/admin/courses/{courseId}', 'course', '', {
+						title: 'title',
+						description: 'description',
+						privacy: 'privacy',
+						status: 'status',
+						course_type: 'course_type',
+					}),
+				],
+			}),
+		},
 	],
 	default: 'get',
 };
 
+const COURSE_TYPE_OPTIONS = [
+	{ name: 'Scheduled', value: 'scheduled', description: 'Sections open on set dates' },
+	{ name: 'Self-Paced', value: 'self_paced', description: 'Every section is open from the start' },
+	{
+		name: 'Structured',
+		value: 'structured',
+		description: 'Sections open a set number of days after enrollment',
+	},
+];
+
+const COURSE_PRIVACY_OPTIONS = [
+	{ name: 'Private', value: 'private', description: 'Listed; only students see the lessons' },
+	{ name: 'Public', value: 'public', description: 'Listed; anyone with portal access can enroll' },
+	{ name: 'Secret', value: 'secret', description: 'Hidden from everyone but its students' },
+];
+
+const COURSE_STATUS_OPTIONS = [
+	{ name: 'Archived', value: 'archived' },
+	{ name: 'Draft', value: 'draft' },
+	{ name: 'Published', value: 'published' },
+];
+
+const body = (property: string) => ({ send: { type: 'body' as const, property } });
+
+const descriptionField: INodeProperties = {
+	displayName: 'Description',
+	name: 'description',
+	type: 'string',
+	typeOptions: { rows: 3 },
+	default: '',
+	placeholder: 'e.g. Learn the basics in five short lessons',
+	description: 'Shown on the course page. HTML is allowed.',
+	routing: body('description'),
+};
+
+const slugField: INodeProperties = {
+	displayName: 'Slug',
+	name: 'slug',
+	type: 'string',
+	default: '',
+	placeholder: 'e.g. getting-started',
+	description: 'The address part of the course URL. Defaults to one made from the title.',
+	routing: body('slug'),
+};
+
+const groupField: INodeProperties = {
+	displayName: 'Space Group ID',
+	name: 'parentId',
+	type: 'number',
+	default: 0,
+	description: 'The space group the course is listed under in the sidebar',
+	routing: body('parent_id'),
+};
+
 export const courseFields: INodeProperties[] = [
-	{ ...courseLocator, displayOptions: { show: show(['get']) } },
+	{ ...courseLocator, displayOptions: { show: show(['delete', 'get', 'update']) } },
+	{
+		displayName: 'Title',
+		name: 'title',
+		type: 'string',
+		default: '',
+		required: true,
+		placeholder: 'e.g. Getting Started',
+		displayOptions: { show: show(['create']) },
+		routing: body('title'),
+	},
+	{
+		...descriptionField,
+		required: true,
+		displayOptions: { show: show(['create']) },
+	},
+	{
+		displayName: 'Course Type',
+		name: 'courseType',
+		type: 'options',
+		options: COURSE_TYPE_OPTIONS,
+		default: 'self_paced',
+		required: true,
+		displayOptions: { show: show(['create']) },
+		routing: body('course_type'),
+	},
+	{
+		displayName: 'Privacy',
+		name: 'privacy',
+		type: 'options',
+		options: COURSE_PRIVACY_OPTIONS,
+		default: 'public',
+		required: true,
+		displayOptions: { show: show(['create']) },
+		routing: body('privacy'),
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: { show: show(['create']) },
+		options: [
+			slugField,
+			groupField,
+			{
+				displayName: 'Status',
+				name: 'status',
+				type: 'options',
+				options: COURSE_STATUS_OPTIONS,
+				default: 'draft',
+				routing: body('status'),
+			},
+		],
+	},
+	{
+		displayName: 'Update Fields',
+		name: 'updateFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		description: 'Fields left out keep their current value',
+		displayOptions: { show: show(['update']) },
+		options: [
+			{
+				displayName: 'Course Type',
+				name: 'courseType',
+				type: 'options',
+				options: COURSE_TYPE_OPTIONS,
+				default: 'self_paced',
+				routing: body('course_type'),
+			},
+			descriptionField,
+			{
+				displayName: 'Privacy',
+				name: 'privacy',
+				type: 'options',
+				options: COURSE_PRIVACY_OPTIONS,
+				default: 'public',
+				routing: body('privacy'),
+			},
+			slugField,
+			groupField,
+			{
+				displayName: 'Status',
+				name: 'status',
+				type: 'options',
+				options: COURSE_STATUS_OPTIONS,
+				default: 'published',
+				routing: body('status'),
+			},
+			{
+				displayName: 'Title',
+				name: 'title',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. Getting Started',
+				routing: body('title'),
+			},
+		],
+	},
 	...getManyFields(show(['getAll'])),
 	{
 		displayName: 'Filters',
@@ -93,5 +298,5 @@ export const courseFields: INodeProperties[] = [
 			},
 		],
 	},
-	simplifyField(show(['get', 'getAll'])),
+	simplifyField(show(['create', 'get', 'getAll', 'update'])),
 ];
