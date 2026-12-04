@@ -1,9 +1,6 @@
-import type { IN8nHttpFullResponse } from 'n8n-workflow';
 import { describe, expect, it } from 'vitest';
 import { listSearch } from '../nodes/Fluentcommunity/listSearch';
-import { context, loader, rl } from './helpers';
-
-const ok = (body: unknown): IN8nHttpFullResponse => ({ statusCode: 200, headers: {}, body });
+import { loader } from './helpers';
 
 describe('searchSpaces', () => {
 	it('filters locally (the endpoint has no search) and pages on', async () => {
