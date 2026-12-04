@@ -1,38 +1,8 @@
-import { NodeOperationError } from 'n8n-workflow';
+import type { INodePropertyOptions } from 'n8n-workflow';
 import { describe, expect, it } from 'vitest';
 import { listSearch } from '../nodes/Fluentcommunity/listSearch';
-import { parameterToBody, resolvePathParameters } from '../nodes/Fluentcommunity/shared/routing';
+import { parameterToBody } from '../nodes/Fluentcommunity/shared/routing';
 import { context, loader, rl } from './helpers';
-
-describe('member user ID lookup', () => {
-	it('resolves {memberUserId} from the username through the profile', async () => {
-		const { ctx, request } = context({ username: rl('url', 'nathan') }, [
-			{ statusCode: 200, body: { profile: { user_id: 12, username: 'nathan' } } },
-		]);
-		const out = await resolvePathParameters.call(ctx, {
-			url: '/members/{memberUserId}',
-			method: 'PATCH',
-		});
-		expect(out.url).toBe('/members/12');
-		expect(request.mock.calls[0][1]).toMatchObject({ url: '/profile/nathan', method: 'GET' });
-	});
-
-	it('says which member was not found', async () => {
-		const { ctx } = context({ username: rl('username', 'ghost') }, [
-			{ statusCode: 200, body: { message: 'Not found' } },
-		]);
-		await expect(
-			resolvePathParameters.call(ctx, { url: '/members/{memberUserId}', method: 'PATCH' }),
-		).rejects.toThrow(/Not found/);
-	});
-
-	it('rejects a username with a path in it', async () => {
-		const { ctx } = context({ username: rl('username', '../admin') });
-		await expect(
-			resolvePathParameters.call(ctx, { url: '/members/{memberUserId}', method: 'PATCH' }),
-		).rejects.toBeInstanceOf(NodeOperationError);
-	});
-});
 
 describe('parameterToBody', () => {
 	it('sends the chosen user as user_id', async () => {
@@ -65,5 +35,23 @@ describe('member searches', () => {
 		const { ctx } = loader([page]);
 		const out = await listSearch.searchUsers.call(ctx);
 		expect(out.results).toEqual([{ name: 'Nathan Smith (@nathan)', value: '12' }]);
+	});
+});
+
+describe('Update Member and Update Space follow the API', () => {
+	it('Update Member patches the chosen WordPress user ID', async () => {
+		const { memberOperations } = await import('../nodes/Fluentcommunity/resources/member');
+		const update = (memberOperations.options as INodePropertyOptions[]).find(
+			(o) => o.value === 'update',
+		)!;
+		expect(update.routing!.request).toMatchObject({ method: 'PATCH', url: '/members/{userId}' });
+	});
+
+	it('Update Space returns the API reply without reading the space again', async () => {
+		const { spaceOperations } = await import('../nodes/Fluentcommunity/resources/space');
+		const update = (spaceOperations.options as INodePropertyOptions[]).find(
+			(o) => o.value === 'update',
+		)!;
+		expect(update.routing!.output!.postReceive).toHaveLength(1);
 	});
 });

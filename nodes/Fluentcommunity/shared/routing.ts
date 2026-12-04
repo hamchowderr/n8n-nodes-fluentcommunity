@@ -18,7 +18,7 @@ import { NodeApiError, NodeOperationError } from 'n8n-workflow';
 import { pathSegment } from './connection';
 import { failureInSuccess, fluentApiError } from './errors';
 import { pathResolvers } from './resolvers';
-import { fluentApiRequest, getPath } from './transport';
+import { getPath } from './transport';
 
 /**
  * Declarative routing helpers. Every operation's routing is built with
@@ -121,60 +121,6 @@ export const resolvePathParameters: PreSendAction = async function (
 	const { url, qs } = await resolvePath.call(this, template);
 	return { ...requestOptions, url, qs: { ...((requestOptions.qs as IDataObject) ?? {}), ...qs } };
 };
-
-/**
- * preSend factory: some updates require fields the user may not want to
- * change (a post's message, a comment's text). When the user left one out,
- * the record is read first and its current value is sent, so the update only
- * changes what the user set. `fields` maps a body key to the record key it is
- * read from.
- */
-export function keepCurrentValues(
-	getPathTemplate: string,
-	rootProperty: string,
-	bodyPath: string,
-	fields: Record<string, string>,
-	qs: IDataObject = {},
-): PreSendAction {
-	return async function (
-		this: IExecuteSingleFunctions,
-		requestOptions: IHttpRequestOptions,
-	): Promise<IHttpRequestOptions> {
-		const body = { ...((requestOptions.body as IDataObject) ?? {}) };
-		const target = (bodyPath ? ((body[bodyPath] as IDataObject) ?? {}) : body) as IDataObject;
-		const missing = Object.keys(fields).filter(
-			(key) => target[key] === undefined || target[key] === '',
-		);
-		if (missing.length === 0) return requestOptions;
-		const { url } = await resolvePath.call(this, getPathTemplate);
-		const response = await fluentApiRequest.call(this, 'GET', url, qs, undefined, {
-			itemIndex: itemIndexOf(this),
-			expectKey: rootProperty.split('.')[0],
-		});
-		const record = (getPath(response, rootProperty) as IDataObject | undefined) ?? {};
-		const next = { ...target };
-		for (const key of missing) {
-			const current = record[fields[key]];
-			if (current !== undefined && current !== null) next[key] = current;
-		}
-		return { ...requestOptions, body: bodyPath ? { ...body, [bodyPath]: next } : next };
-	};
-}
-
-/**
- * postReceive factory: for endpoints whose response doesn't hold the record
- * (space update, adding a member), reads the record again and returns it.
- */
-export function refetch(getPathTemplate: string, rootProperty = ''): PostReceiveAction {
-	return async function (this: IExecuteSingleFunctions): Promise<INodeExecutionData[]> {
-		const { url, qs } = await resolvePath.call(this, getPathTemplate);
-		const response = await fluentApiRequest.call(this, 'GET', url, qs, undefined, {
-			itemIndex: itemIndexOf(this),
-		});
-		const record = getPath(response, rootProperty);
-		return record && typeof record === 'object' ? [{ json: record as IDataObject }] : [];
-	};
-}
 
 /** postReceive factory: maps any non-2xx response, or a failure inside a 200, to a clear error. */
 export function checkResponse(

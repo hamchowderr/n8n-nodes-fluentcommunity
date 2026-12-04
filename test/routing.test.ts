@@ -12,7 +12,6 @@ import {
 	addToBody,
 	checkResponse,
 	getManyFields,
-	keepCurrentValues,
 	markDeleted,
 	outputFields,
 	paginateAll,
@@ -120,47 +119,6 @@ describe('preSend helpers', () => {
 		const { ctx } = context({});
 		const out = await addToBody({ role: 'member' }).call(ctx, { url: '/x', body: { a: 1 } });
 		expect(out.body).toEqual({ a: 1, role: 'member' });
-	});
-
-	it('keepCurrentValues reads missing fields, with the query given', async () => {
-		const { ctx, request } = context({ postId: rl('id', '4') }, [
-			{ statusCode: 200, body: { feed: { id: 4, message: 'Old text', title: 'Old title' } } },
-		]);
-		const out = await keepCurrentValues(
-			'/feeds/{postId}/by-id',
-			'feed',
-			'',
-			{ message: 'message', title: 'title' },
-			{ context: 'edit' },
-		).call(ctx, { url: '/feeds/4', body: { title: 'New title' } });
-		expect(out.body).toEqual({ title: 'New title', message: 'Old text' });
-		expect(request).toHaveBeenCalledOnce();
-		expect(request.mock.calls[0][1]).toMatchObject({
-			url: '/feeds/4/by-id',
-			qs: { context: 'edit' },
-		});
-	});
-
-	it('keepCurrentValues maps a body key to a different record key', async () => {
-		const { ctx } = context({ commentId: 9 }, [
-			{ statusCode: 200, body: { comment: { id: 9, message: 'Hi' } } },
-		]);
-		const out = await keepCurrentValues('/comments/{commentId}', 'comment', '', {
-			comment: 'message',
-		}).call(ctx, { url: '/feeds/1/comments/9', body: {} });
-		expect(out.body).toEqual({ comment: 'Hi' });
-	});
-
-	it('keepCurrentValues does nothing when every field is set', async () => {
-		const { ctx, request } = context({ postId: rl('id', '4') });
-		const options: IHttpRequestOptions = { url: '/feeds/4', body: { message: 'x', title: 'y' } };
-		expect(
-			await keepCurrentValues('/feeds/{postId}/by-id', 'feed', '', {
-				message: 'message',
-				title: 'title',
-			}).call(ctx, options),
-		).toBe(options);
-		expect(request).not.toHaveBeenCalled();
 	});
 });
 

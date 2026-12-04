@@ -25,34 +25,15 @@ describe('post operations', () => {
 	});
 });
 
-describe('Update Post keeps what the user left out', () => {
-	const current = {
-		feed: { id: 9, message: 'Old text', title: 'Old title', topic_ids: [3, 7] },
-	};
-
-	it('reads the post for editing and sends the current message, title and topics', async () => {
-		const { ctx, request } = context({ postId: rl('id', '9') }, [
-			{ statusCode: 200, body: current },
-		]);
-		const out = await preSend('update')[2].call(ctx, {
-			url: '/feeds/9',
-			method: 'POST',
-			body: { title: 'New title' },
-		});
-		expect(request.mock.calls[0][1]).toMatchObject({
-			method: 'GET',
-			url: '/feeds/9/by-id',
-			qs: { context: 'edit' },
-		});
-		expect(out.body).toEqual({ message: 'Old text', title: 'New title', topic_ids: [3, 7] });
-	});
-
-	it('makes no extra request when every field is set', async () => {
+describe('Update Post follows the documented replace', () => {
+	it('sends what the user set and reads nothing first', async () => {
 		const { ctx, request } = context({ postId: rl('id', '9') });
-		const body = { message: 'New', title: 'T', topic_ids: [1] };
-		const out = await preSend('update')[2].call(ctx, { url: '/feeds/9', body });
+		const steps = preSend('update');
+		expect(steps).toHaveLength(2);
+		let options = { url: '/feeds/{postId}', method: 'POST' as const, body: { message: 'New' } };
+		for (const step of steps) options = (await step.call(ctx, options)) as typeof options;
 		expect(request).not.toHaveBeenCalled();
-		expect(out.body).toEqual(body);
+		expect(options).toMatchObject({ url: '/feeds/9', body: { message: 'New' } });
 	});
 });
 

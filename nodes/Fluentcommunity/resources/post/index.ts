@@ -14,7 +14,6 @@ import {
 } from '../../shared/descriptions';
 import {
 	getManyFields,
-	keepCurrentValues,
 	operationRouting,
 	parameterToBody,
 	outputFields,
@@ -24,7 +23,7 @@ const show = (operation: string[]) => ({ resource: ['post'], operation });
 
 /**
  * preSend: topic IDs arrive as text, e.g. "3, 7"; the API takes a list of
- * numbers. A list (the current topics, kept on update) passes through.
+ * numbers.
  */
 export const splitTopicIds: PreSendAction = async function (
 	this: IExecuteSingleFunctions,
@@ -120,24 +119,13 @@ export const postOperations: INodeProperties = {
 			name: 'Update',
 			value: 'update',
 			action: 'Update post',
-			description: "Change a post's text, title or topics",
+			description: "Replace a post's text, title and topics",
 			routing: operationRouting({
 				method: 'POST',
 				path: '/feeds/{postId}',
 				rootProperty: 'feed',
 				simplifyFields: POST_SIMPLE_FIELDS,
-				// The API needs the message on every update, and clears the title
-				// and topics when they are left out: send the current ones.
-				preSend: [
-					splitTopicIds,
-					keepCurrentValues(
-						'/feeds/{postId}/by-id',
-						'feed',
-						'',
-						{ message: 'message', title: 'title', topic_ids: 'topic_ids' },
-						{ context: 'edit' },
-					),
-				],
+				preSend: [splitTopicIds],
 			}),
 		},
 	],
@@ -156,7 +144,7 @@ export const postFields: INodeProperties[] = [
 		required: true,
 		placeholder: 'e.g. Hello everyone! **Welcome** to the community.',
 		description: messageDescription,
-		displayOptions: { show: show(['create']) },
+		displayOptions: { show: show(['create', 'update']) },
 		routing: { send: { type: 'body', property: 'message' } },
 	},
 	{
@@ -174,24 +162,19 @@ export const postFields: INodeProperties[] = [
 		type: 'collection',
 		placeholder: 'Add Field',
 		default: {},
-		description: 'Fields left out keep their current value',
+		description:
+			'FluentCommunity replaces the whole post on update: a title or topics left out are cleared',
 		displayOptions: { show: show(['update']) },
 		options: [
 			{
-				displayName: 'Message',
-				name: 'message',
-				type: 'string',
-				typeOptions: { rows: 4 },
-				default: '',
-				placeholder: 'e.g. Hello everyone! **Welcome** to the community.',
-				description: messageDescription,
-				routing: { send: { type: 'body', property: 'message' } },
+				...titleField,
+				description:
+					'Used only when post titles are turned on in the community settings. Left out, the title is cleared.',
 			},
-			titleField,
 			{
 				...topicIdsField,
 				description:
-					'Requires FluentCommunity Pro. Comma-separated topic IDs. Replaces the current topics.',
+					'Requires FluentCommunity Pro. Comma-separated topic IDs. Left out, the topics are cleared.',
 			},
 		],
 	},
