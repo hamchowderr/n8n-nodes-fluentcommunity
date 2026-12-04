@@ -42,3 +42,6 @@ jobs:
           const walk=(d)=>fs.readdirSync(d,{withFileTypes:true}).flatMap((e)=>e.isDirectory()?walk(path.join(d,e.name)):e.name.endsWith('.js')?[path.join(d,e.name)]:[]);
           const files=walk('dist');for(const f of files)require(path.resolve(f));
           console.log('Loaded '+files.length+' built files');"
+
+      - name: Run tests
+        run: 'npm test'

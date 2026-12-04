@@ -16,33 +16,33 @@ Versions this list was checked against: `@n8n/node-cli` 1.4.1, `@n8n/eslint-plug
 
 | # | Requirement | Source | Check | FluentCommunity |
 |---|---|---|---|---|
-| A1 | Project created with the `n8n-node` CLI (`npm create @n8n/node@latest`), and built, linted, run and released only through it (`npm run build`, `lint`, `lint:fix`, `dev`, `release`). Never call `tsc`, `eslint` or `npm publish` directly. | using-the-n8n-node-tool, verification-guidelines, submit-community-nodes | review | ⬜ |
-| A2 | Node.js 24 or later for development (the docs' minimum). CI uses `lts/*`. | set-up-your-development-environment | review | ⬜ |
-| A3 | `eslint.config.mjs` is byte-for-byte the CLI template. Never edit it. `n8n.strict: true` makes `n8n-node lint` fail on any change. | test-your-node_node-linter, lint `n8n-object-validation` | lint | ⬜ |
-| A4 | `n8n.strict: true` stays on and `n8n-node cloud-support` stays enabled. Never run `cloud-support disable`, even when lint suggests it. | using-the-n8n-node-tool, ours | lint | ⬜ |
-| A5 | Template files kept in step with the CLI: `AGENTS.md`, `.agents/*.md`, `.github/workflows/{ci,publish}.yml`, `.github/dependabot.yml`, `.vscode/*`, `.prettierrc.js`. Compare with `npm pack @n8n/node-cli` after each CLI release. | ours | review | ⬜ |
-| A6 | `@n8n/node-cli` is a devDependency at 0.23.0 or later (provenance support). Template pins it as `"*"`; the lockfile pins the real version. | submit-community-nodes | review | ⬜ |
-| A7 | `eslint` stays the exact 9.x devDependency the template ships (9.32.0). | ours (template) | review | ⬜ |
-| A8 | Lint exceptions only for a real reason, one line at a time, with the reason in a comment. | test-your-node_node-linter | review | ⬜ |
-| A9 | Recommended editor setup: VS Code with ESLint, EditorConfig and Prettier. | set-up-your-development-environment | review | ⬜ |
-| A10 | `npm run lint` runs three rule sets, all must pass: `@n8n/eslint-plugin-community-nodes` (53 rules, `lint-rules/README.md`), `eslint-plugin-n8n-nodes-base` 2.0.0 (132 rules for package.json, credentials and nodes, `lint-rules/n8n-nodes-base-rules.md`), and typescript-eslint recommended plus `no-console`. | node-linter, node-cli `configs/eslint.js` | lint | ⬜ |
+| A1 | Project created with the `n8n-node` CLI (`npm create @n8n/node@latest`), and built, linted, run and released only through it (`npm run build`, `lint`, `lint:fix`, `dev`, `release`). Never call `tsc`, `eslint` or `npm publish` directly. | using-the-n8n-node-tool, verification-guidelines, submit-community-nodes | review | ✅ |
+| A2 | Node.js 24 or later for development (the docs' minimum). CI uses `lts/*`. | set-up-your-development-environment | review | ✅ ✅ CI; local dev on 22 works |
+| A3 | `eslint.config.mjs` is byte-for-byte the CLI template. Never edit it. `n8n.strict: true` makes `n8n-node lint` fail on any change. | test-your-node_node-linter, lint `n8n-object-validation` | lint | ✅ |
+| A4 | `n8n.strict: true` stays on and `n8n-node cloud-support` stays enabled. Never run `cloud-support disable`, even when lint suggests it. | using-the-n8n-node-tool, ours | lint | ✅ |
+| A5 | Template files kept in step with the CLI: `AGENTS.md`, `.agents/*.md`, `.github/workflows/{ci,publish}.yml`, `.github/dependabot.yml`, `.vscode/*`, `.prettierrc.js`. Compare with `npm pack @n8n/node-cli` after each CLI release. | ours | review | ✅ ✅ generated with 1.4.1 |
+| A6 | `@n8n/node-cli` is a devDependency at 0.23.0 or later (provenance support). Template pins it as `"*"`; the lockfile pins the real version. | submit-community-nodes | review | ✅ ✅ 1.4.1 |
+| A7 | `eslint` stays the exact 9.x devDependency the template ships (9.32.0). | ours (template) | review | ✅ |
+| A8 | Lint exceptions only for a real reason, one line at a time, with the reason in a comment. | test-your-node_node-linter | review | ✅ ✅ none |
+| A9 | Recommended editor setup: VS Code with ESLint, EditorConfig and Prettier. | set-up-your-development-environment | review | ✅ ✅ `.vscode/extensions.json` |
+| A10 | `npm run lint` runs three rule sets, all must pass: `@n8n/eslint-plugin-community-nodes` (53 rules, `lint-rules/README.md`), `eslint-plugin-n8n-nodes-base` 2.0.0 (132 rules for package.json, credentials and nodes, `lint-rules/n8n-nodes-base-rules.md`), and typescript-eslint recommended plus `no-console`. | node-linter, node-cli `configs/eslint.js` | lint | ✅ |
 
 ## B. package.json
 
 | # | Requirement | Source | Check | FluentCommunity |
 |---|---|---|---|---|
-| B1 | Name is `n8n-nodes-<name>` or `@<scope>/n8n-nodes-<name>`. | submit-community-nodes, lint `package-name-convention` | lint | ⬜ |
-| B2 | `keywords` includes `n8n-community-node-package`. | submit-community-nodes | scan, review | ⬜ |
-| B3 | Every node and credential is registered under `n8n.nodes` / `n8n.credentials` with `dist/` paths, `n8nNodesApiVersion: 1`. | submit-community-nodes, lint `n8n-object-validation`, `node-registration-complete` | lint | ⬜ |
-| B4 | Each registered file exports a class named after the file. | lint `class-name-matches-filename` | lint | ⬜ |
-| B5 | No runtime `dependencies`. | verification-guidelines, lint `no-runtime-dependencies` | lint | ⬜ |
-| B6 | `peerDependencies` holds only `"n8n-workflow": "*"` (plus `@n8n/ai-node-sdk` for AI nodes). | lint `valid-peer-dependencies` | lint | ⬜ |
-| B7 | No `overrides` field. | lint `no-overrides-field` | lint | ⬜ |
-| B8 | No lifecycle scripts (`prepare`, `preinstall`, `postinstall` and so on). `prepublishOnly: n8n-node prerelease` from the template is allowed. | lint `no-forbidden-lifecycle-scripts` | lint | ⬜ |
-| B9 | No unresolved template placeholders. | lint `no-template-placeholders` | lint | ⬜ |
-| B10 | Non-empty `description`, valid `version`, `author` with name and email, `homepage` URL, non-empty `files` (`["dist"]`). | lint `valid-description`, `require-version`, `valid-author`, `require-homepage`, `require-files-array` | lint | ⬜ |
-| B11 | `license` is `MIT`. | verification-guidelines | review | ⬜ |
-| B12 | `repository.url` is the public GitHub repo, and the npm author matches the repo owner. | verification-guidelines | review | ⬜ |
+| B1 | Name is `n8n-nodes-<name>` or `@<scope>/n8n-nodes-<name>`. | submit-community-nodes, lint `package-name-convention` | lint | ✅ |
+| B2 | `keywords` includes `n8n-community-node-package`. | submit-community-nodes | scan, review | ✅ |
+| B3 | Every node and credential is registered under `n8n.nodes` / `n8n.credentials` with `dist/` paths, `n8nNodesApiVersion: 1`. | submit-community-nodes, lint `n8n-object-validation`, `node-registration-complete` | lint | ✅ |
+| B4 | Each registered file exports a class named after the file. | lint `class-name-matches-filename` | lint | ✅ |
+| B5 | No runtime `dependencies`. | verification-guidelines, lint `no-runtime-dependencies` | lint | ✅ |
+| B6 | `peerDependencies` holds only `"n8n-workflow": "*"` (plus `@n8n/ai-node-sdk` for AI nodes). | lint `valid-peer-dependencies` | lint | ✅ |
+| B7 | No `overrides` field. | lint `no-overrides-field` | lint | ✅ |
+| B8 | No lifecycle scripts (`prepare`, `preinstall`, `postinstall` and so on). `prepublishOnly: n8n-node prerelease` from the template is allowed. | lint `no-forbidden-lifecycle-scripts` | lint | ✅ |
+| B9 | No unresolved template placeholders. | lint `no-template-placeholders` | lint | ✅ |
+| B10 | Non-empty `description`, valid `version`, `author` with name and email, `homepage` URL, non-empty `files` (`["dist"]`). | lint `valid-description`, `require-version`, `valid-author`, `require-homepage`, `require-files-array` | lint | ✅ |
+| B11 | `license` is `MIT`. | verification-guidelines | review | ✅ |
+| B12 | `repository.url` is the public GitHub repo, and the npm author matches the repo owner. | verification-guidelines | review | ⬜ repo is private today |
 
 ## C. Node description (base file)
 
@@ -105,14 +105,14 @@ Versions this list was checked against: `@n8n/node-cli` 1.4.1, `@n8n/eslint-plug
 
 | # | Requirement | Source | Check | FluentCommunity |
 |---|---|---|---|---|
-| F1 | `name` matches what the node references; `displayName` in Title Case. | troubleshooting, credentials-files | lint | ⬜ |
-| F2 | `icon` set (file exists, `file:` protocol). | lint `cred-class-field-icon-missing`, `icon-validation` | lint | ⬜ |
-| F3 | `documentationUrl` is a valid URL (points at the README's credential section). | lint `credential-documentation-url` | lint | ⬜ |
-| F4 | Secrets are password fields; non-secret fields are not. | ux-guidelines, lint `credential-password-field`, `credential-unnecessary-password` | lint | ⬜ |
-| F5 | A `test` request against a cheap endpoint the lowest permission level can call. | credentials-files, lint `credential-test-required` | lint | ⬜ |
-| F6 | Authentication added only by the credential's `authenticate` (generic or a function), never by node code. No `httpRequest` in a function that also calls `getCredentials()`. | credentials-files, code-standards, lint `no-http-request-with-manual-auth` | lint, test | ⬜ |
-| F7 | Offer OAuth2 when the service has it. OAuth2 classes have `OAuth2` in class name, `name` and `displayName`, and extend `oAuth2Api`. | ux-guidelines, lint `cred-class-oauth2-naming` | lint, review | ➖ |
-| F8 | No hard-coded secrets anywhere in source. | lint `no-hardcoded-secrets` | lint | ⬜ |
+| F1 | `name` matches what the node references; `displayName` in Title Case. | troubleshooting, credentials-files | lint | ✅ |
+| F2 | `icon` set (file exists, `file:` protocol). | lint `cred-class-field-icon-missing`, `icon-validation` | lint | ✅ |
+| F3 | `documentationUrl` is a valid URL (points at the README's credential section). | lint `credential-documentation-url` | lint | ✅ |
+| F4 | Secrets are password fields; non-secret fields are not. | ux-guidelines, lint `credential-password-field`, `credential-unnecessary-password` | lint | ✅ |
+| F5 | A `test` request against a cheap endpoint the lowest permission level can call. | credentials-files, lint `credential-test-required` | lint | ✅ `GET /feeds/bookmarks` (needs a logged-in portal user) |
+| F6 | Authentication added only by the credential's `authenticate` (generic or a function), never by node code. No `httpRequest` in a function that also calls `getCredentials()`. | credentials-files, code-standards, lint `no-http-request-with-manual-auth` | lint, test | ✅ |
+| F7 | Offer OAuth2 when the service has it. OAuth2 classes have `OAuth2` in class name, `name` and `displayName`, and extend `oAuth2Api`. | ux-guidelines, lint `cred-class-oauth2-naming` | lint, review | ➖ WordPress has no OAuth for this API |
+| F8 | No hard-coded secrets anywhere in source. | lint `no-hardcoded-secrets` | lint | ✅ |
 
 ## G. Code, requests and errors
 
@@ -164,7 +164,7 @@ Versions this list was checked against: `@n8n/node-cli` 1.4.1, `@n8n/eslint-plug
 
 | # | Requirement | Source | Check | FluentCommunity |
 |---|---|---|---|---|
-| K1 | Credential: WordPress site URL, username (the login, not the email), application password (password field), URL style (pretty `/wp-json/` or plain `?rest_route=`), and "send PUT/PATCH/DELETE as POST" (method override). Help text covers HTTPS and the Apache `Authorization` header fix. | API pack §2 | test | ⬜ |
+| K1 | Credential: WordPress site URL, username (the login, not the email), application password (password field), URL style (pretty `/wp-json/` or plain `?rest_route=`), and "send PUT/PATCH/DELETE as POST" (method override). Help text covers HTTPS and the Apache `Authorization` header fix. | API pack §2 | test | ✅ |
 | K2 | One request helper, one paginator (`page` + `per_page` in the query, each list's own wrapper key), one error mapper (401, 403, 404, 422 shapes, "failure inside a 200"), and Pro-route detection that turns WordPress `rest_no_route` on a Pro operation into "needs <Plugin> Pro". | API pack §2, §4 | test | ⬜ |
 | K3 | Every Pro operation's description starts with "Requires <Plugin> Pro." | API pack §2, `.claude/rules/fluentcommunity-api.md` | test | ⬜ |
 | K4 | Name the plugin, not the company; write "WPManageNinja" exactly. No superlatives or invented numbers. Not presented as official; no WPManageNinja logos. | API pack §3 | review | ⬜ |
