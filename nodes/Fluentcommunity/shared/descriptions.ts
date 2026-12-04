@@ -206,11 +206,15 @@ export const SPACE_SIMPLE_FIELDS = [
 	'created_at',
 ];
 
-/** Fields kept by 'Simplify' for posts. */
+/**
+ * Fields kept by 'Simplify' for posts. Post responses carry the text only as
+ * HTML in `message_rendered`; the Markdown `message` comes back only with
+ * `context=edit`.
+ */
 export const POST_SIMPLE_FIELDS = [
 	'id',
 	'title',
-	'message',
+	'message_rendered',
 	'space_id',
 	'user_id',
 	'status',
