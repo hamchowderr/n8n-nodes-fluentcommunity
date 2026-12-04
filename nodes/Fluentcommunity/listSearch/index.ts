@@ -58,16 +58,50 @@ function memberLabel(record: IDataObject): string {
 	return `${String(record.display_name ?? record.username)} (@${String(record.username)})`;
 }
 
+/** Plain text from Markdown or HTML, cut to `max` characters. */
+function excerpt(value: unknown, max = 60): string {
+	const text = String(value ?? '')
+		.replace(/<[^>]*>/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+	return text.length > max ? `${text.slice(0, max - 3)}...` : text;
+}
+
 /** A post's title, or the start of its text when it has none. */
 function postLabel(record: IDataObject): string {
 	const title = String(record.title ?? '').trim();
 	if (title) return `${title} (#${String(record.id)})`;
-	const text = String(record.message ?? record.message_rendered ?? '')
-		.replace(/<[^>]*>/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim();
-	const excerpt = text.length > 60 ? `${text.slice(0, 57)}...` : text;
-	return `${excerpt || 'Untitled post'} (#${String(record.id)})`;
+	const text = excerpt(record.message ?? record.message_rendered);
+	return `${text || 'Untitled post'} (#${String(record.id)})`;
+}
+
+/**
+ * Comments of the post chosen in the node. The route is not paginated and has
+ * no search, so the whole list is filtered here.
+ */
+async function searchComments(
+	this: ILoadOptionsFunctions,
+	filter?: string,
+): Promise<INodeListSearchResult> {
+	const postId = String(
+		this.getCurrentNodeParameter('postId', { extractValue: true }) ?? '',
+	).trim();
+	if (!/^[0-9]+$/.test(postId)) return { results: [] };
+	const response = await fluentApiRequest.call(this, 'GET', `/feeds/${postId}/comments`);
+	const records = getPath(response, 'comments');
+	const list = Array.isArray(records) ? (records as IDataObject[]) : [];
+	const needle = (filter ?? '').toLowerCase();
+	const results = list
+		.map((comment) => {
+			const author = getPath(comment, 'xprofile.display_name');
+			const text = excerpt(comment.message ?? comment.message_rendered) || 'Comment';
+			return {
+				name: `${author ? `${String(author)}: ` : ''}${text} (#${String(comment.id)})`,
+				value: String(comment.id),
+			};
+		})
+		.filter((item) => !needle || item.name.toLowerCase().includes(needle));
+	return { results };
 }
 
 export const listSearch = {
@@ -97,6 +131,7 @@ export const listSearch = {
 		value: (r) => String(r.id),
 		extraQs: { disable_sticky: 'yes' },
 	}),
+	searchComments,
 };
 
 const OPTIONS_PAGE_SIZE = 100;

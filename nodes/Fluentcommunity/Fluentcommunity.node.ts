@@ -1,5 +1,6 @@
 import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
 import { listSearch, loadOptions } from './listSearch';
+import { commentFields, commentOperations } from './resources/comment';
 import { memberFields, memberOperations } from './resources/member';
 import { postFields, postOperations } from './resources/post';
 import { spaceFields, spaceOperations } from './resources/space';
@@ -40,6 +41,7 @@ export class Fluentcommunity implements INodeType {
 				type: 'options',
 				noDataExpression: true,
 				options: [
+					{ name: 'Comment', value: 'comment' },
 					{ name: 'Member', value: 'member' },
 					{ name: 'Post', value: 'post' },
 					{ name: 'Space', value: 'space' },
@@ -47,6 +49,8 @@ export class Fluentcommunity implements INodeType {
 				],
 				default: 'space',
 			},
+			commentOperations,
+			...commentFields,
 			memberOperations,
 			...memberFields,
 			postOperations,
