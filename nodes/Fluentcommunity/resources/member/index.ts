@@ -4,8 +4,9 @@ import {
 	MEMBER_STATUS_OPTIONS,
 	SORT_DIRECTION_OPTIONS,
 	memberLocator,
+	MEMBER_ALL_FIELDS,
 } from '../../shared/descriptions';
-import { getManyFields, operationRouting, simplifyField } from '../../shared/routing';
+import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['member'], operation });
 
@@ -111,6 +112,7 @@ export const memberFields: INodeProperties[] = [
 			{
 				displayName: 'Sort By',
 				name: 'sortBy',
+				description: 'The field to sort members by',
 				type: 'options',
 				options: [
 					{ name: 'Display Name', value: 'display_name' },
@@ -131,5 +133,5 @@ export const memberFields: INodeProperties[] = [
 			},
 		],
 	},
-	simplifyField(show(['get', 'getAll', 'update'])),
+	...outputFields(show(['get', 'getAll', 'update']), 'user_id', MEMBER_ALL_FIELDS),
 ];

@@ -101,7 +101,7 @@ Welcome @{{ $json.username }}! Tell us what you're building. 👋
 
 </details>
 
-> Illustrative. The IDs, slugs and fields depend on your site. Turn off **Simplify** to get the full FluentCommunity record.
+> Illustrative. The IDs, slugs and fields depend on your site. Set **Output** to **Raw** to get the full FluentCommunity record.
 
 ---
 
@@ -160,9 +160,9 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 | Space | Create, Delete, Get, Get Many, Update |
 | Space Member | Add (also approves a join request or changes a role), Get Many, Remove |
 
-Spaces, members, posts, comments and courses can be picked from a searchable list or entered by slug, username or ID. Spaces and members can also be entered by their page address. Get, Get Many, Create and Update return a simplified record by default; turn off **Simplify** for the full record.
+Spaces, members, posts, comments and courses can be picked from a searchable list or entered by slug, username or ID. Spaces and members can also be entered by their page address. Get, Get Many, Create and Update return a simplified record (10 or fewer fields) by default. Set **Output** to **Raw** for the full record, or to **Selected Fields** to choose exactly which fields come back. The ID is always included.
 
-The node can be used as a tool by n8n AI agents.
+The node can be used as a tool by n8n AI agents. Every field has a description the agent can read, and **Selected Fields** keeps the agent's context small.
 
 ### FluentCommunity Trigger (polling)
 

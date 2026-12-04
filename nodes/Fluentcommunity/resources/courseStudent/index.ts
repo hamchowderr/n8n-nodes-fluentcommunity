@@ -4,7 +4,7 @@ import {
 	getManyFields,
 	operationRouting,
 	parameterToBody,
-	simplifyField,
+	outputFields,
 } from '../../shared/routing';
 
 /** Fields kept by 'Simplify' for students: the profile fields and course progress (a percentage). */
@@ -18,6 +18,25 @@ const STUDENT_SIMPLE_FIELDS = [
 	'created_at',
 	'permalink',
 	'progress',
+];
+
+/** Every field a student row has (live, 2026-12-04), for 'Selected Fields'. */
+const STUDENT_ALL_FIELDS = [
+	'avatar',
+	'badge',
+	'created_at',
+	'display_name',
+	'is_verified',
+	'last_activity',
+	'meta',
+	'permalink',
+	'progress',
+	'short_description',
+	'space_pivot',
+	'status',
+	'total_points',
+	'user_id',
+	'username',
 ];
 
 const show = (operation: string[]) => ({ resource: ['courseStudent'], operation });
@@ -100,6 +119,7 @@ export const courseStudentFields: INodeProperties[] = [
 			{
 				displayName: 'Sort By',
 				name: 'sortBy',
+				description: 'The field to sort students by',
 				type: 'options',
 				options: [
 					{ name: 'Display Name', value: 'display_name' },
@@ -120,5 +140,5 @@ export const courseStudentFields: INodeProperties[] = [
 			},
 		],
 	},
-	simplifyField(show(['getAll'])),
+	...outputFields(show(['getAll']), 'user_id', STUDENT_ALL_FIELDS),
 ];

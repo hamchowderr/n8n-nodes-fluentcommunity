@@ -14,6 +14,7 @@ import {
 	getManyFields,
 	keepCurrentValues,
 	markDeleted,
+	outputFields,
 	paginateAll,
 	resolvePathParameters,
 	simplify,
@@ -81,15 +82,31 @@ describe('postReceive helpers', () => {
 		expect(out).toHaveLength(2);
 	});
 
-	it('simplify keeps the listed fields only when on', async () => {
-		const on = context({ simplify: true }).ctx;
-		const off = context({ simplify: false }).ctx;
-		const input = items({ id: 1, title: 'Hello', noise: true });
-		expect((await simplify(['id', 'title']).call(on, input, ok({})))[0].json).toEqual({
-			id: 1,
-			title: 'Hello',
-		});
-		expect((await simplify(['id']).call(off, input, ok({})))[0].json).toHaveProperty('noise');
+	it('simplify follows the Output parameter', async () => {
+		const input = items({ id: 1, title: 'Hello', noise: true, extra: 2 });
+		const run = async (params: IDataObject) =>
+			(await simplify(['id', 'title']).call(context(params).ctx, input, ok({})))[0].json;
+		expect(await run({ output: 'simplified' })).toEqual({ id: 1, title: 'Hello' });
+		expect(await run({})).toEqual({ id: 1, title: 'Hello' });
+		expect(await run({ output: 'raw' })).toHaveProperty('noise');
+		expect(await run({ output: 'selected', fields: ['extra'] })).toEqual({ id: 1, extra: 2 });
+	});
+
+	it('outputFields offers every field but the ID, sorted, with readable names', () => {
+		const [output, fields] = outputFields({ resource: ['post'] }, 'id', [
+			'user_id',
+			'id',
+			'comments_count',
+			'lessonsCount',
+		]);
+		expect(output.name).toBe('output');
+		expect(output.default).toBe('simplified');
+		expect(fields.displayOptions?.show).toEqual({ resource: ['post'], output: ['selected'] });
+		expect(fields.options).toEqual([
+			{ name: 'Comments Count', value: 'comments_count' },
+			{ name: 'Lessons Count', value: 'lessonsCount' },
+			{ name: 'User ID', value: 'user_id' },
+		]);
 	});
 
 	it('markDeleted returns deleted: true', async () => {

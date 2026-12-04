@@ -3,8 +3,9 @@ import {
 	SPACE_PRIVACY_OPTIONS,
 	SPACE_SIMPLE_FIELDS,
 	spaceLocator,
+	SPACE_ALL_FIELDS,
 } from '../../shared/descriptions';
-import { getManyFields, operationRouting, simplify, simplifyField } from '../../shared/routing';
+import { getManyFields, operationRouting, simplify, outputFields } from '../../shared/routing';
 import { readSpaceAfterUpdate } from './hooks';
 
 const show = (operation: string[]) => ({ resource: ['space'], operation });
@@ -99,6 +100,7 @@ function optionalSpaceFields(wrapper: 'space' | 'data', includeCore: boolean): I
 				'description',
 				`${wrapper}.description`,
 				'e.g. News about the product',
+				'A short description shown on the space page',
 			),
 			typeOptions: { rows: 3 },
 		},
@@ -107,6 +109,7 @@ function optionalSpaceFields(wrapper: 'space' | 'data', includeCore: boolean): I
 					{
 						displayName: 'Privacy',
 						name: 'privacy',
+						description: 'Who can find the space and see its posts',
 						type: 'options' as const,
 						options: SPACE_PRIVACY_OPTIONS,
 						default: 'public',
@@ -131,7 +134,15 @@ function optionalSpaceFields(wrapper: 'space' | 'data', includeCore: boolean): I
 			routing: { send: { type: 'body', property: `${wrapper}.parent_id` } },
 		},
 		...(includeCore
-			? [bodyText('Title', 'title', `${wrapper}.title`, 'e.g. Product Updates')]
+			? [
+					bodyText(
+						'Title',
+						'title',
+						`${wrapper}.title`,
+						'e.g. Product Updates',
+						"The space's name, shown in the sidebar",
+					),
+				]
 			: []),
 	];
 }
@@ -139,13 +150,20 @@ function optionalSpaceFields(wrapper: 'space' | 'data', includeCore: boolean): I
 export const spaceFields: INodeProperties[] = [
 	{ ...spaceLocator, displayOptions: { show: show(['delete', 'get', 'update']) } },
 	{
-		...bodyText('Title', 'title', 'space.title', 'e.g. Product Updates'),
+		...bodyText(
+			'Title',
+			'title',
+			'space.title',
+			'e.g. Product Updates',
+			"The space's name, shown in the sidebar",
+		),
 		required: true,
 		displayOptions: { show: show(['create']) },
 	},
 	{
 		displayName: 'Privacy',
 		name: 'privacy',
+		description: 'Who can find the space and see its posts',
 		type: 'options',
 		options: SPACE_PRIVACY_OPTIONS,
 		default: 'public',
@@ -172,5 +190,5 @@ export const spaceFields: INodeProperties[] = [
 		options: optionalSpaceFields('data', true),
 	},
 	...getManyFields(show(['getAll'])),
-	simplifyField(show(['create', 'get', 'getAll', 'update'])),
+	...outputFields(show(['create', 'get', 'getAll', 'update']), 'id', SPACE_ALL_FIELDS),
 ];

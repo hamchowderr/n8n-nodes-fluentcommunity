@@ -10,13 +10,14 @@ import {
 	POST_SIMPLE_FIELDS,
 	postLocator,
 	spaceLocator,
+	POST_ALL_FIELDS,
 } from '../../shared/descriptions';
 import {
 	getManyFields,
 	keepCurrentValues,
 	operationRouting,
 	parameterToBody,
-	simplifyField,
+	outputFields,
 } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['post'], operation });
@@ -253,6 +254,7 @@ export const postFields: INodeProperties[] = [
 			{
 				displayName: 'Order By',
 				name: 'orderBy',
+				description: 'How to order the posts',
 				type: 'options',
 				options: POST_ORDER_OPTIONS,
 				default: 'latest',
@@ -260,5 +262,5 @@ export const postFields: INodeProperties[] = [
 			},
 		],
 	},
-	simplifyField(show(['create', 'get', 'getAll', 'update'])),
+	...outputFields(show(['create', 'get', 'getAll', 'update']), 'id', POST_ALL_FIELDS),
 ];
