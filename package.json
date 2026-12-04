@@ -39,7 +39,8 @@
       "dist/credentials/FluentcommunityApi.credentials.js"
     ],
     "nodes": [
-      "dist/nodes/Fluentcommunity/Fluentcommunity.node.js"
+      "dist/nodes/Fluentcommunity/Fluentcommunity.node.js",
+      "dist/nodes/FluentcommunityTrigger/FluentcommunityTrigger.node.js"
     ]
   },
   "devDependencies": {

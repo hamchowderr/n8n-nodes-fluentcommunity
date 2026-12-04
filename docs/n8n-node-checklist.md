@@ -81,7 +81,7 @@ Versions this list was checked against: `@n8n/node-cli` 1.4.1, `@n8n/eslint-plug
 | D14 | Dates accept any ISO 8601 string and are converted to the format the service needs. | node-ui-design | test | ⬜ |
 | D15 | Boolean operators: offer all-AND or all-OR choices, not mixed. | node-ui-design | review | ➖ |
 | D16 | Binary fields are named "Input Data Field Name" / "Output Data Field Name". | node-ui-design | review | ➖ |
-| D17 | Trigger event parameter is named "Trigger On" with no tooltip. | node-ui-design | test | ⬜ |
+| D17 | Trigger event parameter is named "Trigger On" with no tooltip. | node-ui-design | test | ✅ |
 | D18 | Validate input before sending where possible (email format, required IDs). | node-ui-design | test | ⬜ |
 
 ## E. Copy (all user-visible text)
