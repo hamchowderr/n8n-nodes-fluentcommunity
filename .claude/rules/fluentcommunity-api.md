@@ -20,5 +20,7 @@ The facts every request has to respect. Full detail and sources: `docs/research/
   - A Pro route on a free site is 404 `rest_no_route` (live, 2026-12-03).
   - Space member rows return `user_id` as a string (live, 2026-12-03).
   - Update Course (`PUT /admin/courses/{id}`) answers 422 unless title, description, privacy, status and course_type are all sent (live, 2026-12-03).
+  - `GET /feeds?space=…` leaves the space's pinned post out of `feeds.data` unless `disable_sticky=yes` is sent (live, 2026-12-04).
+  - Records created together share a `created_at` second (two profiles at 00:05:53 on nodes-lab), so the trigger cursor must hold every ID at the newest second (live, 2026-12-04).
 
 - Pro operations: every operation that needs FluentCommunity Pro says so at the start of its description ("Requires FluentCommunity Pro."), and a 404 `rest_no_route` on a Pro route becomes "This operation needs FluentCommunity Pro".
