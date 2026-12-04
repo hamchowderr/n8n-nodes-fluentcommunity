@@ -86,8 +86,25 @@ describe('FluentCommunity Trigger', () => {
 		expect(state['newPost:']).toEqual({ createdAt: '2026-12-02 10:00:00', ids: ['50'] });
 		expect(request.mock.calls[0][1]).toMatchObject({
 			url: '/feeds',
-			qs: { order_by_type: 'latest', disable_sticky: 'yes', page: 1, per_page: 1 },
+			qs: { order_by_type: 'latest', disable_sticky: 'yes', page: 1, per_page: 50 },
 		});
+	});
+
+	it('puts every record at the newest second into the first cursor', async () => {
+		const state: IDataObject = {};
+		const { ctx } = poller('trigger', state, [
+			[
+				post(8, '2026-12-02 10:00:00'),
+				post(7, '2026-12-02 10:00:00'),
+				post(6, '2026-12-02 09:00:00'),
+			],
+		]);
+		expect(await trigger.poll.call(ctx)).toBeNull();
+		expect(state['newPost:']).toEqual({ createdAt: '2026-12-02 10:00:00', ids: ['8', '7'] });
+		const next = poller('trigger', state, [
+			[post(8, '2026-12-02 10:00:00'), post(7, '2026-12-02 10:00:00')],
+		]);
+		expect(await trigger.poll.call(next.ctx)).toBeNull();
 	});
 
 	it('remembers an empty community, so the first record counts as new', async () => {
