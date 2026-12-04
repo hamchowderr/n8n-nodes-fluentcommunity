@@ -1,10 +1,10 @@
 import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
-import { userDescription } from './resources/user';
-import { companyDescription } from './resources/company';
+import { listSearch } from './listSearch';
+import { spaceFields, spaceOperations } from './resources/space';
 
 export class Fluentcommunity implements INodeType {
 	description: INodeTypeDescription = {
-		displayName: 'Fluentcommunity',
+		displayName: 'FluentCommunity',
 		name: 'fluentcommunity',
 		icon: {
 			light: 'file:../../icons/fluentcommunity.svg',
@@ -13,16 +13,18 @@ export class Fluentcommunity implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Interact with the Fluentcommunity API',
+		description: 'Manage spaces, members, posts, comments and courses in FluentCommunity',
 		defaults: {
-			name: 'Fluentcommunity',
+			name: 'FluentCommunity',
 		},
 		usableAsTool: true,
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
 		credentials: [{ name: 'fluentcommunityApi', required: true }],
 		requestDefaults: {
-			baseURL: 'https://api.example.com/v2',
+			// The credential turns these relative paths into the site's REST URL.
+			ignoreHttpStatusErrors: true,
+			returnFullResponse: true,
 			headers: {
 				Accept: 'application/json',
 				'Content-Type': 'application/json',
@@ -34,20 +36,13 @@ export class Fluentcommunity implements INodeType {
 				name: 'resource',
 				type: 'options',
 				noDataExpression: true,
-				options: [
-					{
-						name: 'User',
-						value: 'user',
-					},
-					{
-						name: 'Company',
-						value: 'company',
-					},
-				],
-				default: 'user',
+				options: [{ name: 'Space', value: 'space' }],
+				default: 'space',
 			},
-			...userDescription,
-			...companyDescription,
+			spaceOperations,
+			...spaceFields,
 		],
 	};
+
+	methods = { listSearch };
 }

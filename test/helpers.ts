@@ -1,4 +1,9 @@
-import type { IDataObject, IExecuteSingleFunctions, INode } from 'n8n-workflow';
+import type {
+	IDataObject,
+	IExecuteSingleFunctions,
+	ILoadOptionsFunctions,
+	INode,
+} from 'n8n-workflow';
 import { vi } from 'vitest';
 
 export const node: INode = {
@@ -45,4 +50,17 @@ export function context(
 		} as unknown as IExecuteSingleFunctions['helpers'],
 	};
 	return { ctx: partial as IExecuteSingleFunctions, request };
+}
+
+/** A mocked ILoadOptionsFunctions (or IPollFunctions) answering 200 with each body in order. */
+export function loader(bodies: unknown[], mode = 'trigger') {
+	const request = vi.fn();
+	for (const body of bodies) request.mockResolvedValueOnce({ statusCode: 200, body });
+	const partial: Partial<ILoadOptionsFunctions> = {
+		getNode: () => node,
+		helpers: {
+			httpRequestWithAuthentication: request,
+		} as unknown as ILoadOptionsFunctions['helpers'],
+	};
+	return { ctx: Object.assign(partial, { getMode: () => mode }) as ILoadOptionsFunctions, request };
 }
