@@ -1,6 +1,8 @@
 import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
 import { listSearch } from './listSearch';
+import { memberFields, memberOperations } from './resources/member';
 import { spaceFields, spaceOperations } from './resources/space';
+import { spaceMemberFields, spaceMemberOperations } from './resources/spaceMember';
 
 export class Fluentcommunity implements INodeType {
 	description: INodeTypeDescription = {
@@ -36,11 +38,19 @@ export class Fluentcommunity implements INodeType {
 				name: 'resource',
 				type: 'options',
 				noDataExpression: true,
-				options: [{ name: 'Space', value: 'space' }],
+				options: [
+					{ name: 'Member', value: 'member' },
+					{ name: 'Space', value: 'space' },
+					{ name: 'Space Member', value: 'spaceMember' },
+				],
 				default: 'space',
 			},
+			memberOperations,
+			...memberFields,
 			spaceOperations,
 			...spaceFields,
+			spaceMemberOperations,
+			...spaceMemberFields,
 		],
 	};
 
