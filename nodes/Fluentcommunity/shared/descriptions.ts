@@ -128,6 +128,39 @@ export const userLocator: INodeProperties = {
 	],
 };
 
+/**
+ * A post, by ID. The API calls posts "feeds". Post addresses use the slug,
+ * not the ID, so there is no URL mode.
+ */
+export const postLocator: INodeProperties = {
+	displayName: 'Post',
+	name: 'postId',
+	type: 'resourceLocator',
+	default: { mode: 'list', value: '' },
+	required: true,
+	modes: [
+		{
+			displayName: 'From List',
+			name: 'list',
+			type: 'list',
+			placeholder: 'Select a post...',
+			typeOptions: { searchListMethod: 'searchPosts', searchable: true },
+		},
+		{
+			displayName: 'By ID',
+			name: 'id',
+			type: 'string',
+			placeholder: 'e.g. 128',
+			validation: [
+				{
+					type: 'regex',
+					properties: { regex: '^[0-9]+$', errorMessage: 'Enter a number, e.g. 128' },
+				},
+			],
+		},
+	],
+};
+
 export const MEMBER_STATUS_OPTIONS = [
 	{ name: 'Active', value: 'active' },
 	{ name: 'Blocked', value: 'blocked', description: 'Hides their posts and comments' },
@@ -171,4 +204,40 @@ export const SPACE_SIMPLE_FIELDS = [
 	'members_count',
 	'parent_id',
 	'created_at',
+];
+
+/**
+ * Fields kept by 'Simplify' for posts. Post responses carry the text only as
+ * HTML in `message_rendered`; the Markdown `message` comes back only with
+ * `context=edit`.
+ */
+export const POST_SIMPLE_FIELDS = [
+	'id',
+	'title',
+	'message_rendered',
+	'space_id',
+	'user_id',
+	'status',
+	'comments_count',
+	'reactions_count',
+	'created_at',
+	'permalink',
+];
+
+export const POST_ORDER_OPTIONS = [
+	{ name: 'Alphabetical', value: 'alphabetical', description: 'By the post slug, A to Z' },
+	{ name: 'Latest', value: 'latest', description: 'Newest first' },
+	{ name: 'Most Liked', value: 'likes' },
+	{ name: 'New Activity', value: 'new_activity', description: 'Most recently active first' },
+	{ name: 'Oldest', value: 'oldest' },
+	{
+		name: 'Popular',
+		value: 'popular',
+		description: 'Recent posts with most comments and reactions first',
+	},
+	{
+		name: 'Unanswered',
+		value: 'unanswered',
+		description: 'Only posts without comments, newest first',
+	},
 ];

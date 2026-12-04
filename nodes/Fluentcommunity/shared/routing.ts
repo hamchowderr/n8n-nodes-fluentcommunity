@@ -41,6 +41,8 @@ export interface OperationSpec {
 	deleted?: boolean;
 	/** Fields kept when the 'Simplify' parameter is on. */
 	simplifyFields?: string[];
+	/** Fixed query parameters sent with every request of the operation. */
+	qs?: IDataObject;
 	/** Extra preSend steps, run after path parameters are resolved. */
 	preSend?: PreSendAction[];
 	/** Extra postReceive steps, run after unwrapping and simplifying. */
@@ -273,7 +275,7 @@ export function operationRouting(spec: OperationSpec): INodePropertyOptions['rou
 	postReceive.push(...(spec.postReceive ?? []));
 
 	return {
-		request: { method: spec.method, url: spec.path },
+		request: { method: spec.method, url: spec.path, ...(spec.qs ? { qs: spec.qs } : {}) },
 		send: { preSend: [resolvePathParameters, ...(spec.preSend ?? [])] },
 		output: { postReceive },
 	};
