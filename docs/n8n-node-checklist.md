@@ -125,9 +125,9 @@ Versions this list was checked against: `@n8n/node-cli` 1.4.1, `@n8n/eslint-plug
 | G5 | No deprecated `n8n-workflow` functions (e.g. `this.helpers.request`). | http-request-helpers, lint `no-deprecated-workflow-functions` | lint | ⬜ |
 | G6 | Never mutate `this.getInputData()`; clone first. | code-standards | review | ⬜ |
 | G7 | Programmatic code sets `pairedItem` on every returned item. | item-linking, lint `missing-paired-item` | lint, test | ➖ |
-| G8 | Caught errors are wrapped in `NodeApiError` (API) or `NodeOperationError` (validation/config), with `itemIndex`. Raw errors are not re-thrown. | error-handling, lint `require-node-api-error` | lint, test | ⬜ |
+| G8 | Caught errors are wrapped in `NodeApiError` (API) or `NodeOperationError` (validation/config), with `itemIndex`. Raw errors are not re-thrown. | error-handling, lint `require-node-api-error` | lint, test | ✅ |
 | G9 | Error message says what happened, names the parameter's display name and `[item N]`; description says how to fix it. Neither uses "error", "problem", "failure" or "mistake". Only the main message in the red title, the rest in details. | ux-guidelines, node-ui-design | test | ⬜ |
-| G10 | Declare a failure cause only when the response proves it: `credential-invalid` (401), `rate-limited` (429), `configuration-invalid` (route/record no longer exists or not allowed), `temporarily-unavailable` (5xx). Node states the cause, never what to do. Needs n8n 3.37 to take effect; older versions ignore it. | error-handling | test | ⬜ |
+| G10 | Declare a failure cause only when the response proves it: `credential-invalid` (401), `rate-limited` (429), `configuration-invalid` (route/record no longer exists or not allowed), `temporarily-unavailable` (5xx). Node states the cause, never what to do. Needs n8n 3.37 to take effect; older versions ignore it. | error-handling | test | ✅ |
 | G11 | `continueOnFail()` honoured in programmatic loops. | programmatic-style-execute-method, error-handling | test | ➖ |
 | G12 | Webhook triggers implement `checkExists`, `create`, `delete`, and never swallow errors in them. | lint `webhook-lifecycle-complete`, `no-silent-error-swallowing` | lint | ➖ |
 | G13 | No leftover backup, editor or test files under `nodes/` or `credentials/`. Tests live in top-level `test/`. | lint `no-dead-files`, ours | lint | ⬜ |
@@ -165,7 +165,7 @@ Versions this list was checked against: `@n8n/node-cli` 1.4.1, `@n8n/eslint-plug
 | # | Requirement | Source | Check | FluentCommunity |
 |---|---|---|---|---|
 | K1 | Credential: WordPress site URL, username (the login, not the email), application password (password field), URL style (pretty `/wp-json/` or plain `?rest_route=`), and "send PUT/PATCH/DELETE as POST" (method override). Help text covers HTTPS and the Apache `Authorization` header fix. | API pack §2 | test | ✅ |
-| K2 | One request helper, one paginator (`page` + `per_page` in the query, each list's own wrapper key), one error mapper (401, 403, 404, 422 shapes, "failure inside a 200"), and Pro-route detection that turns WordPress `rest_no_route` on a Pro operation into "needs <Plugin> Pro". | API pack §2, §4 | test | ⬜ |
+| K2 | One request helper, one paginator (`page` + `per_page` in the query, each list's own wrapper key), one error mapper (401, 403, 404, 422 shapes, "failure inside a 200"), and Pro-route detection that turns WordPress `rest_no_route` on a Pro operation into "needs <Plugin> Pro". | API pack §2, §4 | test | ✅ |
 | K3 | Every Pro operation's description starts with "Requires <Plugin> Pro." | API pack §2, `.claude/rules/fluentcommunity-api.md` | test | ⬜ |
 | K4 | Name the plugin, not the company; write "WPManageNinja" exactly. No superlatives or invented numbers. Not presented as official; no WPManageNinja logos. | API pack §3 | review | ⬜ |
 | K5 | No tracking or phone-home. | API pack §3 | review | ⬜ |

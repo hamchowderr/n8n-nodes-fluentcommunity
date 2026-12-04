@@ -6,7 +6,10 @@ export class Fluentcommunity implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Fluentcommunity',
 		name: 'fluentcommunity',
-		icon: { light: 'file:../../icons/fluentcommunity.svg', dark: 'file:../../icons/fluentcommunity.dark.svg' },
+		icon: {
+			light: 'file:../../icons/fluentcommunity.svg',
+			dark: 'file:../../icons/fluentcommunity.dark.svg',
+		},
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
