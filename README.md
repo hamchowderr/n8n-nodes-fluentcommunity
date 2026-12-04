@@ -153,7 +153,7 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 | Resource | Operations |
 |---|---|
 | Comment | Create (or reply), Delete, Get, Get Many, Update |
-| Course | Get, Get Many |
+| Course | Create, Delete, Get, Get Many, Update |
 | Course Student | Add, Get Many, Remove |
 | Member | Get, Get Many, Update (approve, block or reactivate) |
 | Post | Create, Delete, Get, Get Many, Update |
