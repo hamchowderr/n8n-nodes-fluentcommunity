@@ -65,41 +65,41 @@ Versions this list was checked against: `@n8n/node-cli` 1.4.1, `@n8n/eslint-plug
 
 | # | Requirement | Source | Check | FluentCommunity |
 |---|---|---|---|---|
-| D1 | First field `Resource` (`name: 'resource'`), second `Operation` (`name: 'operation'`), both `noDataExpression: true`. More than 5 operations means they must be grouped under resources. | node-ui-design, standard-parameters, code-standards, lint `resource-operation-pattern` | lint, test | ⬜ |
-| D2 | Every operation has `name` (Title Case, without the resource when the object is the resource), `value`, `action` (sentence case, includes the resource, no articles) and `description` (sentence case, reworded, more detail than the name). | ux-guidelines, lint `operation-name-repeats-resource`, `resource-operation-pattern` | lint, test | ⬜ |
-| D3 | Standard vocabulary: Create, Create or Update (upsert, always a separate operation), Delete, Get, Get Many, Update; Clear, Insert, Append where they fit. `getAll` action starts with "Get many", `upsert` with "Create or update". Descriptions follow the vocabulary templates (e.g. "Create a new contact or update an existing one (upsert)"). | ux-guidelines, node-ui-design, lint `operation-standard-action` | lint-warn, test | ⬜ |
-| D4 | Aim for full CRUD per resource where the API allows it. | ux-guidelines | review | ⬜ |
-| D5 | When the object is inside the resource, name it ("Get Notes", "Add Tags"). | ux-guidelines | review | ⬜ |
-| D6 | Single-record pickers use a Resource Locator, default mode `list` (with a searchable `listSearch` method), plus an ID mode (and URL mode if the service has record URLs). Accept extra input gracefully (a full URL, an email). | ux-guidelines, node-ui-design, node-ui-elements | test, review | ⬜ |
-| D7 | Reuse one internal name per concept across operations (`contactId`, `tagId`, …), shown with `displayOptions` so only one is visible at a time. | code-standards | review | ⬜ |
-| D8 | Required fields shown up front, most important first, broad to narrow. Optional fields under an "Additional Fields" / "Update Fields" collection, alphabetical, with defaults stated in the description. | node-ui-design, standard-parameters | test, review | ⬜ |
-| D9 | No optional top-level JSON fields; use typed parameters in a collection. JSON inputs accept both typed JSON and an expression. | lint `open-ended-node-fields`, node-ui-design | lint-warn | ⬜ |
-| D10 | Get Many has `Return All` (boolean) and `Limit` (shown when Return All is off, `maxResults`), handles pagination, and outputs one item per record. Sorting, if offered, sits in its own collection below "Options". | `.agents/nodes.md`, ux-guidelines | test | ⬜ |
-| D11 | Responses with more than 10 fields get `Simplify` (boolean), description exactly "Whether to return a simplified version of the response instead of the raw data", at most 10 fields, most used first, flattened. | ux-guidelines, node-ui-design | test | ⬜ |
-| D12 | AI tools (`usableAsTool`) with large outputs: an `Output` option (Simplified, Raw, Selected fields, always including the ID) is recommended. | ux-guidelines | review | ⬜ |
-| D13 | Delete returns a single item `{ "deleted": true }`. | ux-guidelines | test | ⬜ |
-| D14 | Dates accept any ISO 8601 string and are converted to the format the service needs. | node-ui-design | test | ⬜ |
+| D1 | First field `Resource` (`name: 'resource'`), second `Operation` (`name: 'operation'`), both `noDataExpression: true`. More than 5 operations means they must be grouped under resources. | node-ui-design, standard-parameters, code-standards, lint `resource-operation-pattern` | lint, test | ✅ |
+| D2 | Every operation has `name` (Title Case, without the resource when the object is the resource), `value`, `action` (sentence case, includes the resource, no articles) and `description` (sentence case, reworded, more detail than the name). | ux-guidelines, lint `operation-name-repeats-resource`, `resource-operation-pattern` | lint, test | ✅ |
+| D3 | Standard vocabulary: Create, Create or Update (upsert, always a separate operation), Delete, Get, Get Many, Update; Clear, Insert, Append where they fit. `getAll` action starts with "Get many", `upsert` with "Create or update". Descriptions follow the vocabulary templates (e.g. "Create a new contact or update an existing one (upsert)"). | ux-guidelines, node-ui-design, lint `operation-standard-action` | lint-warn, test | ✅ |
+| D4 | Aim for full CRUD per resource where the API allows it. | ux-guidelines | review | ✅ for Space, Post and Comment; Course is read-only in the MVP (the course builder doesn't fit one operation), Member has no create or delete in the API |
+| D5 | When the object is inside the resource, name it ("Get Notes", "Add Tags"). | ux-guidelines | review | ✅ |
+| D6 | Single-record pickers use a Resource Locator, default mode `list` (with a searchable `listSearch` method), plus an ID mode (and URL mode if the service has record URLs). Accept extra input gracefully (a full URL, an email). | ux-guidelines, node-ui-design, node-ui-elements | test, review | ✅ URL mode for spaces and members; posts and courses have slug addresses, not ID addresses, so they have list and ID modes |
+| D7 | Reuse one internal name per concept across operations (`contactId`, `tagId`, …), shown with `displayOptions` so only one is visible at a time. | code-standards | review | ✅ |
+| D8 | Required fields shown up front, most important first, broad to narrow. Optional fields under an "Additional Fields" / "Update Fields" collection, alphabetical, with defaults stated in the description. | node-ui-design, standard-parameters | test, review | ✅ |
+| D9 | No optional top-level JSON fields; use typed parameters in a collection. JSON inputs accept both typed JSON and an expression. | lint `open-ended-node-fields`, node-ui-design | lint-warn | ✅ |
+| D10 | Get Many has `Return All` (boolean) and `Limit` (shown when Return All is off, `maxResults`), handles pagination, and outputs one item per record. Sorting, if offered, sits in its own collection below "Options". | `.agents/nodes.md`, ux-guidelines | test | ✅ |
+| D11 | Responses with more than 10 fields get `Simplify` (boolean), description exactly "Whether to return a simplified version of the response instead of the raw data", at most 10 fields, most used first, flattened. | ux-guidelines, node-ui-design | test | ✅ spaces, members, posts, comments, courses and course students |
+| D12 | AI tools (`usableAsTool`) with large outputs: an `Output` option (Simplified, Raw, Selected fields, always including the ID) is recommended. | ux-guidelines | review | ⬜ planned; Simplify ships first |
+| D13 | Delete returns a single item `{ "deleted": true }`. | ux-guidelines | test | ✅ |
+| D14 | Dates accept any ISO 8601 string and are converted to the format the service needs. | node-ui-design | test | ➖ no operation takes a date |
 | D15 | Boolean operators: offer all-AND or all-OR choices, not mixed. | node-ui-design | review | ➖ |
 | D16 | Binary fields are named "Input Data Field Name" / "Output Data Field Name". | node-ui-design | review | ➖ |
 | D17 | Trigger event parameter is named "Trigger On" with no tooltip. | node-ui-design | test | ✅ |
-| D18 | Validate input before sending where possible (email format, required IDs). | node-ui-design | test | ⬜ |
+| D18 | Validate input before sending where possible (email format, required IDs). | node-ui-design | test | ✅ |
 
 ## E. Copy (all user-visible text)
 
 | # | Requirement | Source | Check | FluentCommunity |
 |---|---|---|---|---|
-| E1 | Title Case: node name, parameter display names, dropdown option names, subtitle. Sentence case: actions, descriptions, tooltips, hints, option descriptions. | ux-guidelines, node-ui-design | test | ⬜ |
-| E2 | Tooltips and info boxes: no full stop for one sentence, full stops when more than one. | node-ui-design | review | ⬜ |
-| E3 | Booleans start with "Whether". | ux-guidelines | test | ⬜ |
-| E4 | Placeholders start with "e.g." and use n8n's sample values (`e.g. nathan@example.com`, `e.g. Nathan`, `e.g. Smith`). | ux-guidelines | test | ⬜ |
-| E5 | Refer to other parameters in 'single quotes'. | ux-guidelines | review | ⬜ |
-| E6 | The service's UI terms, not API terms ("Contact", not "Subscriber"; "Automation", not "Funnel"). No jargon ("field", not "key"). One term per concept. | ux-guidelines, node-ui-design | review | ⬜ |
+| E1 | Title Case: node name, parameter display names, dropdown option names, subtitle. Sentence case: actions, descriptions, tooltips, hints, option descriptions. | ux-guidelines, node-ui-design | test | ✅ |
+| E2 | Tooltips and info boxes: no full stop for one sentence, full stops when more than one. | node-ui-design | review | ✅ |
+| E3 | Booleans start with "Whether". | ux-guidelines | test | ✅ |
+| E4 | Placeholders start with "e.g." and use n8n's sample values (`e.g. nathan@example.com`, `e.g. Nathan`, `e.g. Smith`). | ux-guidelines | test | ✅ |
+| E5 | Refer to other parameters in 'single quotes'. | ux-guidelines | review | ✅ |
+| E6 | The service's UI terms, not API terms ("Contact", not "Subscriber"; "Automation", not "Funnel"). No jargon ("field", not "key"). One term per concept. | ux-guidelines, node-ui-design | review | ✅ |
 | E7 | ID pickers without a Resource Locator are named "<Record> Name or ID" with the tooltip "Choose from the list, or specify an ID using an expression". | node-ui-design | review | ➖ |
-| E8 | Hints are at most 120 characters; longer text goes in the description. | lint `hint-max-length` | lint-warn | ⬜ |
-| E9 | No emoji in option names. | lint `no-emoji-in-options` | lint | ⬜ |
-| E10 | Dropdown options sorted alphabetically, default is the most used option, use "All" not "*". | node-ui-design | test | ⬜ |
-| E11 | Info boxes (`notice`) only for essential information. | node-ui-design | review | ⬜ |
-| E12 | English only: UI, errors, README. | verification-guidelines | review | ⬜ |
+| E8 | Hints are at most 120 characters; longer text goes in the description. | lint `hint-max-length` | lint-warn | ✅ |
+| E9 | No emoji in option names. | lint `no-emoji-in-options` | lint | ✅ |
+| E10 | Dropdown options sorted alphabetically, default is the most used option, use "All" not "*". | node-ui-design | test | ✅ |
+| E11 | Info boxes (`notice`) only for essential information. | node-ui-design | review | ✅ |
+| E12 | English only: UI, errors, README. | verification-guidelines | review | ✅ |
 
 ## F. Credentials
 
@@ -118,46 +118,46 @@ Versions this list was checked against: `@n8n/node-cli` 1.4.1, `@n8n/eslint-plug
 
 | # | Requirement | Source | Check | FluentCommunity |
 |---|---|---|---|---|
-| G1 | TypeScript, proper types, no `any`. | code-standards, AGENTS.md | lint | ⬜ |
-| G2 | HTTP only through declarative routing or `this.helpers.httpRequestWithAuthentication`. No vendor SDK, no axios/fetch. Imports only from `n8n-workflow`, `lodash`, `moment`, `p-limit`, `luxon`, `zod`, `crypto` or relative paths. | code-standards, http-request-helpers, lint `no-restricted-imports` | lint | ⬜ |
-| G3 | No environment variables or file system: no `process`, `fs`, `__dirname`, `__filename`, `global(This)`, timers (`setTimeout` etc.; use `sleep`/`sleepWithAbort` from `n8n-workflow`). | verification-guidelines, lint `no-restricted-globals` | lint | ⬜ |
-| G4 | No `eval`, `Function` constructor or `child_process`. No MCP protocol clients. | lint `no-dangerous-functions`, `no-mcp-protocol-client` | lint | ⬜ |
-| G5 | No deprecated `n8n-workflow` functions (e.g. `this.helpers.request`). | http-request-helpers, lint `no-deprecated-workflow-functions` | lint | ⬜ |
-| G6 | Never mutate `this.getInputData()`; clone first. | code-standards | review | ⬜ |
+| G1 | TypeScript, proper types, no `any`. | code-standards, AGENTS.md | lint | ✅ |
+| G2 | HTTP only through declarative routing or `this.helpers.httpRequestWithAuthentication`. No vendor SDK, no axios/fetch. Imports only from `n8n-workflow`, `lodash`, `moment`, `p-limit`, `luxon`, `zod`, `crypto` or relative paths. | code-standards, http-request-helpers, lint `no-restricted-imports` | lint | ✅ |
+| G3 | No environment variables or file system: no `process`, `fs`, `__dirname`, `__filename`, `global(This)`, timers (`setTimeout` etc.; use `sleep`/`sleepWithAbort` from `n8n-workflow`). | verification-guidelines, lint `no-restricted-globals` | lint | ✅ |
+| G4 | No `eval`, `Function` constructor or `child_process`. No MCP protocol clients. | lint `no-dangerous-functions`, `no-mcp-protocol-client` | lint | ✅ |
+| G5 | No deprecated `n8n-workflow` functions (e.g. `this.helpers.request`). | http-request-helpers, lint `no-deprecated-workflow-functions` | lint | ✅ |
+| G6 | Never mutate `this.getInputData()`; clone first. | code-standards | review | ✅ |
 | G7 | Programmatic code sets `pairedItem` on every returned item. | item-linking, lint `missing-paired-item` | lint, test | ➖ |
 | G8 | Caught errors are wrapped in `NodeApiError` (API) or `NodeOperationError` (validation/config), with `itemIndex`. Raw errors are not re-thrown. | error-handling, lint `require-node-api-error` | lint, test | ✅ |
-| G9 | Error message says what happened, names the parameter's display name and `[item N]`; description says how to fix it. Neither uses "error", "problem", "failure" or "mistake". Only the main message in the red title, the rest in details. | ux-guidelines, node-ui-design | test | ⬜ |
+| G9 | Error message says what happened, names the parameter's display name and `[item N]`; description says how to fix it. Neither uses "error", "problem", "failure" or "mistake". Only the main message in the red title, the rest in details. | ux-guidelines, node-ui-design | test | ✅ |
 | G10 | Declare a failure cause only when the response proves it: `credential-invalid` (401), `rate-limited` (429), `configuration-invalid` (route/record no longer exists or not allowed), `temporarily-unavailable` (5xx). Node states the cause, never what to do. Needs n8n 3.37 to take effect; older versions ignore it. | error-handling | test | ✅ |
 | G11 | `continueOnFail()` honoured in programmatic loops. | programmatic-style-execute-method, error-handling | test | ➖ |
 | G12 | Webhook triggers implement `checkExists`, `create`, `delete`, and never swallow errors in them. | lint `webhook-lifecycle-complete`, `no-silent-error-swallowing` | lint | ➖ |
-| G13 | No leftover backup, editor or test files under `nodes/` or `credentials/`. Tests live in top-level `test/`. | lint `no-dead-files`, ours | lint | ⬜ |
+| G13 | No leftover backup, editor or test files under `nodes/` or `credentials/`. Tests live in top-level `test/`. | lint `no-dead-files`, ours | lint | ✅ |
 
 ## H. Testing
 
 | # | Requirement | Source | Check | FluentCommunity |
 |---|---|---|---|---|
-| H1 | `npm run lint` clean, including warnings. | test-your-node_node-linter, AGENTS.md | lint | ⬜ |
-| H2 | `npm run build` clean. | using-the-n8n-node-tool | CI | ⬜ |
-| H3 | Node runs in a real n8n with `npm run dev` (container from n8n 3.0; Docker or Podman, or `--external-n8n`). Restart `dev` after changing a description. | run-your-node-locally, troubleshooting | review | ⬜ |
-| H4 | `npx @n8n/scan-community-package n8n-nodes-<name>` passes (runs against the published npm package). | verification-guidelines | scan | ⬜ |
-| H5 | Unit tests (ours): every operation's method, URL, query and body keys match the vendor OpenAPI; every custom preSend/postReceive/pagination/listSearch/poll function; the error mapper per status. | ours | test | ⬜ |
-| H6 | End-to-end (ours): the built node executed by n8n's own routing engine against a mock plugin server. | ours | review | ⬜ |
+| H1 | `npm run lint` clean, including warnings. | test-your-node_node-linter, AGENTS.md | lint | ✅ |
+| H2 | `npm run build` clean. | using-the-n8n-node-tool | CI | ✅ |
+| H3 | Node runs in a real n8n with `npm run dev` (container from n8n 3.0; Docker or Podman, or `--external-n8n`). Restart `dev` after changing a description. | run-your-node-locally, troubleshooting | review | ✅ 2026-12-04: hosted test n8n (n8n-test.anypress.site, n8n 2.50.6) ran a 12-node workflow against nodes-lab: space, post, comment, course, member and course-student operations |
+| H4 | `npx @n8n/scan-community-package n8n-nodes-<name>` passes (runs against the published npm package). | verification-guidelines | scan | ⬜ after first publish |
+| H5 | Unit tests (ours): every operation's method, URL, query and body keys match the vendor OpenAPI; every custom preSend/postReceive/pagination/listSearch/poll function; the error mapper per status. | ours | test | ✅ |
+| H6 | End-to-end (ours): the built node executed by n8n's own routing engine against a mock plugin server. | ours | review | ✅ 2026-12-04: same run, executed by n8n's routing engine against the live lab site instead of a mock |
 
 ## I. Documentation
 
 | # | Requirement | Source | Check | FluentCommunity |
 |---|---|---|---|---|
-| I1 | README with: what the node does, install steps, the operations list, credential setup (all auth details), compatibility (minimum n8n version), usage examples / example workflows, links to the service's API docs. | verification-guidelines, submit-community-nodes | review | ⬜ |
-| I2 | CHANGELOG.md updated whenever the version changes (the release command writes it). | AGENTS.md | review | ⬜ |
-| I3 | The codex `resources` and credential `documentationUrl` point at real pages. | codex-files | test | ⬜ |
+| I1 | README with: what the node does, install steps, the operations list, credential setup (all auth details), compatibility (minimum n8n version), usage examples / example workflows, links to the service's API docs. | verification-guidelines, submit-community-nodes | review | ✅ |
+| I2 | CHANGELOG.md updated whenever the version changes (the release command writes it). | AGENTS.md | review | ✅ |
+| I3 | The codex `resources` and credential `documentationUrl` point at real pages. | codex-files | test | ✅ README anchors; they resolve once the repo is public (B12) |
 
 ## J. Publishing and submission
 
 | # | Requirement | Source | Check | FluentCommunity |
 |---|---|---|---|---|
 | J1 | Published only from GitHub Actions (`publish.yml` from the template) with an npm provenance statement. Release by running `npm run release` locally on main (bumps, tags, pushes); the tag runs the workflow. Never `npm publish` from a laptop. Required for every community node since 2026-05-01. | verification-guidelines, submit-community-nodes, using-the-n8n-node-tool | review | ⬜ |
-| J2 | npm Trusted Publishing set up for the package (owner, repo, workflow file `publish.yml`), or an `NPM_TOKEN` granular token as fallback. | submit-community-nodes | review | ⬜ |
-| J3 | Repo public, URL matches npm `repository`, npm author matches the repo owner, link works. | verification-guidelines | review | ⬜ |
+| J2 | npm Trusted Publishing set up for the package (owner, repo, workflow file `publish.yml`), or an `NPM_TOKEN` granular token as fallback. | submit-community-nodes | review | ⬜ needs Chowderr on npmjs.com |
+| J3 | Repo public, URL matches npm `repository`, npm author matches the repo owner, link works. | verification-guidelines | review | ⬜ repo is private today |
 | J4 | Submitted through the Creator Portal (https://creators.n8n.io/nodes). Review takes up to four weeks. n8n can reject nodes that compete with its paid features. | submit-community-nodes | review | ⬜ |
 
 ## K. WPManageNinja rules that apply to every Fluent node (ours)
@@ -166,10 +166,10 @@ Versions this list was checked against: `@n8n/node-cli` 1.4.1, `@n8n/eslint-plug
 |---|---|---|---|---|
 | K1 | Credential: WordPress site URL, username (the login, not the email), application password (password field), URL style (pretty `/wp-json/` or plain `?rest_route=`), and "send PUT/PATCH/DELETE as POST" (method override). Help text covers HTTPS and the Apache `Authorization` header fix. | API pack §2 | test | ✅ |
 | K2 | One request helper, one paginator (`page` + `per_page` in the query, each list's own wrapper key), one error mapper (401, 403, 404, 422 shapes, "failure inside a 200"), and Pro-route detection that turns WordPress `rest_no_route` on a Pro operation into "needs <Plugin> Pro". | API pack §2, §4 | test | ✅ |
-| K3 | Every Pro operation's description starts with "Requires <Plugin> Pro." | API pack §2, `.claude/rules/fluentcommunity-api.md` | test | ⬜ |
-| K4 | Name the plugin, not the company; write "WPManageNinja" exactly. No superlatives or invented numbers. Not presented as official; no WPManageNinja logos. | API pack §3 | review | ⬜ |
-| K5 | No tracking or phone-home. | API pack §3 | review | ⬜ |
-| K6 | One package per plugin (`n8n-nodes-fluentcart`, …). The shared code is copied, not imported, because verified nodes can't have runtime dependencies. | API pack §3, §4 | review | ⬜ |
+| K3 | Every Pro operation's description starts with "Requires <Plugin> Pro." | API pack §2, `.claude/rules/fluentcommunity-api.md` | test | ✅ |
+| K4 | Name the plugin, not the company; write "WPManageNinja" exactly. No superlatives or invented numbers. Not presented as official; no WPManageNinja logos. | API pack §3 | review | ✅ icon is our own |
+| K5 | No tracking or phone-home. | API pack §3 | review | ✅ |
+| K6 | One package per plugin (`n8n-nodes-fluentcart`, …). The shared code is copied, not imported, because verified nodes can't have runtime dependencies. | API pack §3, §4 | review | ✅ |
 
 ---
 

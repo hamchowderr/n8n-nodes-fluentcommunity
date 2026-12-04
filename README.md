@@ -1,48 +1,284 @@
-# n8n-nodes-fluentcommunity
+<div align="center">
 
-This is an n8n community node. It lets you use _app/service name_ in your n8n workflows.
+# 🏘️ n8n-nodes-fluentcommunity
 
-_App/service name_ is _one or two sentences describing the service this node integrates with_.
+### Run your WordPress community from n8n workflows.
 
-[n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/n8n-community-license/) workflow automation platform.
+**An n8n community node for [FluentCommunity](https://fluentcommunity.co/), the self-hosted community, forum and course plugin for WordPress.** Create spaces, publish posts, reply to comments, approve members and enroll students. Start workflows when someone joins or posts. Everything runs against the FluentCommunity REST API on your own site, with your own WordPress login.
 
-[Installation](#installation)
-[Operations](#operations)
-[Credentials](#credentials)
-[Compatibility](#compatibility)
-[Usage](#usage)
-[Resources](#resources)
-[Version history](#version-history)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](#-license)
+[![Status: pre-release](https://img.shields.io/badge/status-pre--release-orange)](#-roadmap)
+[![n8n community node](https://img.shields.io/badge/n8n-community%20node-EA4B71?logo=n8n&logoColor=white)](https://docs.n8n.io/integrations/community-nodes/)
+[![FluentCommunity 2.16](https://img.shields.io/badge/FluentCommunity-2.16-6E56CF)](https://fluentcommunity.co/)
+[![n8n 2.46.1+](https://img.shields.io/badge/n8n-2.46.1%2B-EA4B71)](#-compatibility)
+[![Works as an AI agent tool](https://img.shields.io/badge/AI%20agent-tool%20ready-111)](#-operations)
 
-## Installation
+</div>
 
-Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation.
+---
 
-## Operations
+[Installation](#-installation) ·
+[Operations](#-operations) ·
+[Credentials](#-credentials) ·
+[Compatibility](#-compatibility) ·
+[Usage](#-usage) ·
+[Resources](#-resources) ·
+[Version history](#-version-history)
 
-_List the operations supported by your node._
+[n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/sustainable-use-license/) workflow automation platform.
 
-## Credentials
+---
 
-_If users need to authenticate with the app/service, provide details here. You should include prerequisites (such as signing up with the service), available authentication methods, and how to set them up._
+## ⚡ What it does
 
-## Compatibility
+Two nodes and one credential:
 
-This node needs n8n 2.46.1 or later.
+- **FluentCommunity** works with spaces, members, posts, comments, courses and course students. It does what the WordPress user behind the credential can do in the community.
+- **FluentCommunity Trigger** watches for new members, new posts and new space members, and starts your workflow once for each one.
 
-_State the minimum n8n version, as well as which versions you test against. You can also include any known version incompatibility issues._
+Typical workflows:
 
-## Usage
+> _"When someone joins, post a welcome in the Introductions space and enroll them in the starter course."_ · _"Approve pending members whose email is on our customer list."_ · _"Copy every new post in Announcements to Slack."_ · _"Give an AI agent the tools to answer questions from the forum."_
 
-_This is an optional section. Use it to help users with any difficult or confusing aspects of the node._
+The FluentCommunity node can also be used as a tool by n8n AI agents.
 
-_By the time users are looking for community nodes, they probably already know n8n basics. But if you expect new users, you can link to the [Try it out](https://docs.n8n.io/try-it-out/) documentation to help them get started._
+---
 
-## Resources
+## 💬 What a workflow looks like
 
-* [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
-* _Link to app/service documentation._
+A new member joins, and the workflow welcomes them and enrolls them in a course.
 
-## Version history
+<details>
+<summary><b>"Welcome new members and enroll them in the starter course"</b>, click to expand</summary>
 
-_This is another optional section. If your node has multiple versions, include a short description of available versions and what changed, as well as any compatibility impact._
+```
+┌───────────────────────────┐    ┌────────────────────────────┐    ┌───────────────────────────┐
+│ FluentCommunity Trigger   │    │ FluentCommunity            │    │ FluentCommunity           │
+│ Event: New Member         │───▶│ Post › Create              │───▶│ Course Student › Add      │
+│ Poll every 5 minutes      │    │ Space: introductions       │    │ Course: Getting Started   │
+└───────────────────────────┘    └────────────────────────────┘    └───────────────────────────┘
+```
+
+**Trigger output** (one item per new member, simplified):
+
+```json
+{
+  "user_id": 42,
+  "username": "cora",
+  "display_name": "Cora Ellis",
+  "status": "active",
+  "is_verified": 1,
+  "total_points": 0,
+  "created_at": "2026-12-04 03:12:09",
+  "permalink": "https://example.com/portal/u/cora/"
+}
+```
+
+**Post › Create**, with the message set to an expression:
+
+```
+Welcome @{{ $json.username }}! Tell us what you're building. 👋
+```
+
+**Post › Create output** (simplified):
+
+```json
+{
+  "id": 318,
+  "title": "",
+  "message_rendered": "<p>Welcome @cora! Tell us what you're building. 👋</p>",
+  "space_id": 3,
+  "user_id": 1,
+  "status": "published",
+  "comments_count": 0,
+  "reactions_count": 0,
+  "created_at": "2026-12-04 03:15:02",
+  "permalink": "https://example.com/portal/space/introductions/post/welcome-cora"
+}
+```
+
+**Course Student › Add** takes the user ID from the trigger, `{{ $('FluentCommunity Trigger').item.json.user_id }}`, and enrolls the new member.
+
+</details>
+
+> Illustrative. The IDs, slugs and fields depend on your site. Turn off **Simplify** to get the full FluentCommunity record.
+
+---
+
+## 🎯 Why this node?
+
+- **🧩 Covers the free plugin.** Every operation except post topics works on free FluentCommunity. Topics need FluentCommunity Pro, and the node says so on the field.
+- **🔎 Pick, don't paste IDs.** Spaces, members, posts, comments and courses come from searchable lists. You can also enter a slug, username, ID or the page address you copied from the portal.
+- **✏️ Updates that change only what you set.** FluentCommunity clears a post's title and topics if an update leaves them out. The node reads the current values first and sends them back, so an update never wipes a field you didn't touch.
+- **⏱️ A trigger that doesn't replay history.** The first check after you activate a workflow only records where to start. Old members and posts never fire it, even when several were created in the same second.
+- **🔐 Your WordPress login, nothing else.** It uses a WordPress application password. No plugin to install on the site and no third-party service in between.
+- **🛡️ Works on awkward hosts.** Plain-permalink sites and hosts that block PUT, PATCH or DELETE are both handled by credential settings.
+- **🤖 Agent ready.** The action node can be handed to an n8n AI agent as a tool.
+
+---
+
+## 🧠 How it works
+
+```
+          n8n workflow
+               │
+   ┌───────────┴────────────┐
+   ▼                        ▼
+┌──────────────────┐   ┌──────────────────────────┐
+│ FluentCommunity  │   │ FluentCommunity Trigger  │  polls on your schedule,
+│ (action node)    │   │ (polling)                │  remembers the newest record
+└────────┬─────────┘   └────────────┬─────────────┘
+         │  Basic auth: WordPress username + application password
+         ▼                          ▼
+┌───────────────────────────────────────────────────┐
+│ https://your-site/wp-json/fluent-community/v2/... │  or /?rest_route=... on
+│ FluentCommunity REST API on your WordPress site   │  plain-permalink sites
+└───────────────────────────────────────────────────┘
+```
+
+The action node is declarative: each operation maps to one FluentCommunity route, with small hooks where the API needs help. Those hooks find a space by slug, read a record before updating it, unwrap list responses and simplify the output. The trigger asks for the newest records on each poll and keeps a cursor of the last creation time and IDs it saw, so it emits each record once.
+
+---
+
+## 📦 Installation
+
+Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation. The package name is `n8n-nodes-fluentcommunity`.
+
+---
+
+## 🧰 Operations
+
+### FluentCommunity node
+
+| Resource | Operations |
+|---|---|
+| Comment | Create (or reply), Delete, Get, Get Many, Update |
+| Course | Get, Get Many |
+| Course Student | Add, Get Many, Remove |
+| Member | Get, Get Many, Update (approve, block or reactivate) |
+| Post | Create, Delete, Get, Get Many, Update |
+| Space | Create, Delete, Get, Get Many, Update |
+| Space Member | Add (also approves a join request or changes a role), Get Many, Remove |
+
+Spaces, members, posts, comments and courses can be picked from a searchable list or entered by slug, username or ID. Spaces and members can also be entered by their page address. Get, Get Many, Create and Update return a simplified record by default; turn off **Simplify** for the full record.
+
+The node can be used as a tool by n8n AI agents.
+
+### FluentCommunity Trigger (polling)
+
+- New Member
+- New Post (in the whole community or one space)
+- New Space Member
+
+The trigger checks FluentCommunity on the schedule you set and starts the workflow once for each new record. The first check after you activate the workflow only records where to start, so older records don't start it.
+
+Fields marked FluentCommunity Pro (post topics) need the Pro add-on on your site; everything else works on the free plugin.
+
+---
+
+## 🔐 Credentials
+
+You need a WordPress user with an active community profile, and an application password for that user. The node can do what that user can do in the community: use a community admin to manage spaces and members and to see every post, and a course admin for courses.
+
+1. In WordPress, go to **Users > Profile > Application Passwords**, enter a name such as `n8n` and click **Add New Application Password**. Copy the password. WordPress offers application passwords only on sites served over HTTPS.
+2. In n8n, create a **FluentCommunity API** credential:
+   - **WordPress URL**: your site address, such as `https://example.com`. A pasted `/wp-json/...` or `/wp-admin/...` address is fine; it's trimmed.
+   - **Username**: the WordPress login name (not the email).
+   - **Application Password**: the password from step 1.
+3. Click **Test**. n8n calls FluentCommunity's `feeds/bookmarks` endpoint, which only answers a signed-in user, so a test that passes means the login reached the site.
+
+Advanced settings, for sites that need them:
+
+- **URL Style**: choose **Plain Permalinks** if the site uses plain permalinks (`?p=123`). Requests then go to `/?rest_route=/fluent-community/v2/...`.
+- **Send PUT, PATCH and DELETE as POST**: turn on if the host or a firewall blocks those methods. Requests are sent as POST with an `X-HTTP-Method-Override` header.
+
+If the test fails with a 401 on Apache, the server may be dropping the `Authorization` header. Add this to `.htaccess`:
+
+```
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+```
+
+---
+
+## ✅ Compatibility
+
+- n8n 2.46.1 or later.
+- Built against the FluentCommunity 2.16 REST API (`fluent-community/v2`). Post topics need FluentCommunity Pro.
+- Tested with n8n-workflow 3.4.1.
+
+---
+
+## 📖 Usage
+
+- **Posts** are written in Markdown. Mention a member with `@username`. A post goes into the space you choose, as the credential's user. FluentCommunity refuses the same text in the same space twice within a week.
+- **Update Post** changes only what you set. FluentCommunity needs the post text on every update and clears the title and topics when they are left out, so the node reads the current values first and sends them for you.
+- **Comments** always start from a post: choose the post, then the comment. Get Many returns every comment and reply on the post, oldest first.
+- **Members and users.** The Member picker finds community profiles by username. Adding someone to a space or course uses the User picker, which takes a WordPress user ID, so you can add users who have no community profile yet.
+- **Update Space** follows a changed slug and returns the space as saved.
+- The node and trigger see what the credential's user can see. Posts in spaces the user hasn't joined, and posts by blocked members, are left out.
+
+---
+
+## ❓ FAQ
+
+- **Do I need FluentCommunity Pro?** No. Everything works on the free plugin except post topics, which are a Pro feature.
+- **Do I need to install anything on WordPress?** No. The node uses the REST API that FluentCommunity already ships and a standard WordPress application password.
+- **Why can't I see some posts?** The node sees what the credential's user sees. Use a community admin to see posts in every space.
+- **Why does the trigger do nothing on its first run?** On purpose. The first poll after activation records where to start, so it doesn't fire for every member or post you already have. Use **Fetch Test Event** in the editor to get a sample record.
+- **Can it start a workflow the moment something happens?** Not yet. FluentCommunity has no outgoing webhooks, so the trigger polls. Choose the poll interval in the trigger.
+- **Why is there no New Comment event?** FluentCommunity has no route that lists comments across the whole community, only per post. It is on the roadmap.
+- **My host blocks DELETE requests. What now?** Turn on **Send PUT, PATCH and DELETE as POST** in the credential.
+
+---
+
+## 🧭 Roadmap
+
+- Publish to npm and submit for n8n verification, so the node can be installed on n8n Cloud.
+- Pro operations (topics, leaderboards and more) once they can be tested against a Pro site.
+- A New Comment trigger event, if FluentCommunity adds a community-wide comment route.
+
+---
+
+## 🤝 Contributing
+
+Development docs live in [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) and `.claude/rules/`. The API contract is [`docs/research/fluentcommunity-api.md`](docs/research/fluentcommunity-api.md), and [`docs/n8n-node-checklist.md`](docs/n8n-node-checklist.md) tracks every n8n requirement.
+
+```bash
+npm install
+npm run dev     # n8n with this node loaded, at http://localhost:5678
+npm run lint
+npm run build
+npm test
+```
+
+Work is tracked with **bd (beads)**: `bd ready` to find work. One branch and one pull request per issue.
+
+This package shares its credential, request layer and trigger poller with [`n8n-nodes-fluentcrm`](https://github.com/hamchowderr/n8n-nodes-fluentcrm). The code is copied rather than imported, because verified community nodes can't have runtime dependencies. A fix in one goes to the other.
+
+---
+
+## 📚 Resources
+
+- [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
+- [FluentCommunity REST API](https://github.com/WPManageNinja/fluent-community-developer-docs/tree/main/docs/restapi)
+- [WordPress application passwords](https://make.wordpress.org/core/2020/11/05/application-passwords-integration-guide/)
+
+---
+
+## 🕓 Version history
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+## 🙏 Acknowledgments
+
+- **[FluentCommunity](https://fluentcommunity.co/)** by [WPManageNinja](https://wpmanageninja.com/), for the plugin and its open REST API docs.
+- **[n8n](https://n8n.io/)**, for the workflow platform and the `@n8n/node-cli` toolchain.
+- **[WordPress](https://wordpress.org/)**, for application passwords.
+
+---
+
+## 📜 License
+
+**MIT.** Copyright © 2026 Otaku Solutions.

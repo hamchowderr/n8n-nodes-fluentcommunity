@@ -608,8 +608,8 @@ The vault has no FluentCommunity developer notes yet. The API pack's README (202
 
 ## 9. Open items / UNVERIFIED (to settle on a live install)
 
-1. Whether an application-password user who is a WordPress administrator but has no community profile passes `PortalPolicy` (`Helper::canAccessPortal`), or needs a profile first.
-2. ~~Whether Update Post without `title` clears an existing title.~~ Settled from source: it does when post titles are on (see §5.6).
-3. The exact error body when a Pro route is called on a free site (expected WordPress 404 `rest_no_route`).
+1. ~~Whether a WordPress administrator with no community profile passes `PortalPolicy`.~~ Live, 2026-12-03 (nodes-lab, free 2.16.0): yes. `GET /feeds/bookmarks` answered 200 while `GET /profile/{login}` was 404; adding the user to a space created the profile.
+2. ~~Whether Update Post without `title` clears an existing title.~~ Settled from source and confirmed live on 2026-12-03: the title became `''` (see §5.6).
+3. ~~The error body for a Pro route on a free site.~~ Live, 2026-12-03: `GET /admin/topics` → 404 `{ code: 'rest_no_route', message: 'No route was found matching the URL and request method.' }`.
 4. Whether `GET /members` with `status` works for a community admin who is not a WordPress administrator.
 5. A cheap way to poll new comments: `GET /activities`, `GET /feeds/ticker` with `since`, or per-post comment lists.
