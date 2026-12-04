@@ -86,7 +86,7 @@ Welcome @{{ $json.username }}! Tell us what you're building. 👋
 {
   "id": 318,
   "title": "",
-  "message": "Welcome @cora! Tell us what you're building. 👋",
+  "message_rendered": "<p>Welcome @cora! Tell us what you're building. 👋</p>",
   "space_id": 3,
   "user_id": 1,
   "status": "published",

@@ -18,6 +18,7 @@ The facts every request has to respect. Full detail and sources: `docs/research/
   - `GET /feeds/{id}/by-id?context=edit` returns `topic_ids` as `''` when a post has none (live, 2026-12-03).
   - The credential test is sound: `GET /feeds/bookmarks` is 200 with the app password and 401 `rest_forbidden` without it, and a WordPress admin with no community profile passes (live, 2026-12-03).
   - A Pro route on a free site is 404 `rest_no_route` (live, 2026-12-03).
+  - Post responses carry the text only as HTML `message_rendered`; the Markdown `message` comes back only with `context=edit` (live, 2026-12-04).
   - Space member rows return `user_id` as a string (live, 2026-12-03).
 
 - Pro operations: every operation that needs FluentCommunity Pro says so at the start of its description ("Requires FluentCommunity Pro."), and a 404 `rest_no_route` on a Pro route becomes "This operation needs FluentCommunity Pro".
