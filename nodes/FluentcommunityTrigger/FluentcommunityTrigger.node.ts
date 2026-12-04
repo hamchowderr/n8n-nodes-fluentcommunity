@@ -179,11 +179,17 @@ export class FluentcommunityTrigger implements INodeType {
 			return Array.isArray(records) ? (records as IDataObject[]) : [];
 		};
 
-		// Manual test, or the first poll after activation: look at the newest record only.
-		if (isManual || !cursor) {
+		// Manual test: show the newest record, without touching the cursor.
+		if (isManual) {
 			const [newest] = await fetchPage(1, 1);
-			if (isManual) return newest ? [this.helpers.returnJsonArray([newest])] : null;
-			staticData[key] = advance({ createdAt: '', ids: [] }, newest ? [newest] : [], event.idField);
+			return newest ? [this.helpers.returnJsonArray([newest])] : null;
+		}
+		// First poll after activation: start after the newest records. A whole
+		// page is read so every record at the newest second goes into the cursor;
+		// with only the newest one, its same-second neighbours would fire next poll.
+		if (!cursor) {
+			const latest = await fetchPage(1, PAGE_SIZE);
+			staticData[key] = advance({ createdAt: '', ids: [] }, latest, event.idField);
 			return null;
 		}
 
