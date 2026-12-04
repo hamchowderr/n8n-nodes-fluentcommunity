@@ -55,6 +55,7 @@ export const spaceMemberFields: INodeProperties[] = [
 	{
 		displayName: 'Role',
 		name: 'role',
+		description: 'The role the user gets in the space',
 		type: 'options',
 		options: [
 			{ name: 'Admin', value: 'admin', description: 'Manages the space' },
@@ -77,6 +78,7 @@ export const spaceMemberFields: INodeProperties[] = [
 			{
 				displayName: 'Search',
 				name: 'search',
+				description: 'Matches the display name and username',
 				type: 'string',
 				default: '',
 				placeholder: 'e.g. nathan',
@@ -85,6 +87,7 @@ export const spaceMemberFields: INodeProperties[] = [
 			{
 				displayName: 'Status',
 				name: 'status',
+				description: 'List active members or pending join requests',
 				type: 'options',
 				options: [
 					{ name: 'Active', value: 'active', description: 'Members of the space' },
@@ -110,6 +113,7 @@ export const spaceMemberFields: INodeProperties[] = [
 			{
 				displayName: 'Sort By',
 				name: 'sortBy',
+				description: 'The field to sort members by',
 				type: 'options',
 				options: [
 					{ name: 'Display Name', value: 'display_name' },

@@ -218,16 +218,24 @@ export function unwrap(path: string): PostReceiveAction {
 	};
 }
 
-/** postReceive factory: keeps only `fields` when the 'Simplify' parameter is on. */
+/**
+ * postReceive factory for the 'Output' parameter. `fields` is the simplified
+ * set; its first entry is the record's ID, which 'Selected Fields' always keeps.
+ */
 export function simplify(fields: string[]): PostReceiveAction {
 	return async function (
 		this: IExecuteSingleFunctions,
 		items: INodeExecutionData[],
 	): Promise<INodeExecutionData[]> {
-		if (!(this.getNodeParameter('simplify', false) as boolean)) return items;
+		const output = this.getNodeParameter('output', 'simplified') as string;
+		if (output === 'raw') return items;
+		const keep =
+			output === 'selected'
+				? [fields[0], ...(this.getNodeParameter('fields', []) as string[])]
+				: fields;
 		return items.map((item) => {
 			const json: IDataObject = {};
-			for (const field of fields) {
+			for (const field of keep) {
 				if (item.json[field] !== undefined) json[field] = item.json[field];
 			}
 			return { ...item, json };
@@ -323,16 +331,65 @@ export function getManyFields(
 	];
 }
 
-/** The 'Simplify' toggle (n8n UX guidelines: exact name and description). */
-export function simplifyField(show: NonNullable<IDisplayOptions['show']>): INodeProperties {
-	return {
-		displayName: 'Simplify',
-		name: 'simplify',
-		type: 'boolean',
-		displayOptions: { show },
-		default: true,
-		description: 'Whether to return a simplified version of the response instead of the raw data',
-	};
+/** Turns an API key such as `comments_count` into a label such as "Comments Count". */
+function fieldLabel(key: string): string {
+	return key
+		.replace(/([a-z])([A-Z])/g, '$1_$2')
+		.split('_')
+		.map((word) => (word === 'id' ? 'ID' : word.charAt(0).toUpperCase() + word.slice(1)))
+		.join(' ');
+}
+
+/**
+ * The 'Output' parameter (n8n UX guidelines for AI tool nodes): Simplified,
+ * Raw, or Selected Fields, plus the field picker for Selected Fields.
+ * `allFields` is every top-level field the API returns for the record.
+ */
+export function outputFields(
+	show: NonNullable<IDisplayOptions['show']>,
+	idField: string,
+	allFields: string[],
+): INodeProperties[] {
+	return [
+		{
+			displayName: 'Output',
+			name: 'output',
+			type: 'options',
+			description:
+				"How much of each record to return. With an AI agent, 'Selected Fields' keeps its context small.",
+			displayOptions: { show },
+			default: 'simplified',
+			options: [
+				{
+					name: 'Raw',
+					value: 'raw',
+					description: 'Return every field FluentCommunity sends',
+				},
+				{
+					name: 'Selected Fields',
+					value: 'selected',
+					description: 'Return only the fields you choose, plus the ID',
+				},
+				{
+					name: 'Simplified',
+					value: 'simplified',
+					description: 'Return the 10 or fewer most useful fields',
+				},
+			],
+		},
+		{
+			displayName: 'Fields',
+			name: 'fields',
+			type: 'multiOptions',
+			displayOptions: { show: { ...show, output: ['selected'] } },
+			default: [],
+			description: `Fields to return. '${fieldLabel(idField)}' is always included.`,
+			options: allFields
+				.filter((field) => field !== idField)
+				.map((field) => ({ name: fieldLabel(field), value: field }))
+				.sort((a, b) => a.name.localeCompare(b.name)),
+		},
+	];
 }
 
 /** preSend factory: merges fixed values into the request body. */

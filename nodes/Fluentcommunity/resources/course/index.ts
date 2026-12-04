@@ -1,10 +1,10 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { COURSE_SIMPLE_FIELDS, courseLocator } from '../../shared/descriptions';
+import { COURSE_SIMPLE_FIELDS, courseLocator, COURSE_ALL_FIELDS } from '../../shared/descriptions';
 import {
 	getManyFields,
 	keepCurrentValues,
 	operationRouting,
-	simplifyField,
+	outputFields,
 } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['course'], operation });
@@ -148,6 +148,7 @@ export const courseFields: INodeProperties[] = [
 	{
 		displayName: 'Title',
 		name: 'title',
+		description: 'The course\'s name',
 		type: 'string',
 		default: '',
 		required: true,
@@ -163,6 +164,7 @@ export const courseFields: INodeProperties[] = [
 	{
 		displayName: 'Course Type',
 		name: 'courseType',
+		description: 'How the course\'s sections open to students',
 		type: 'options',
 		options: COURSE_TYPE_OPTIONS,
 		default: 'self_paced',
@@ -173,6 +175,7 @@ export const courseFields: INodeProperties[] = [
 	{
 		displayName: 'Privacy',
 		name: 'privacy',
+		description: 'Who can find and join the course',
 		type: 'options',
 		options: COURSE_PRIVACY_OPTIONS,
 		default: 'public',
@@ -193,6 +196,7 @@ export const courseFields: INodeProperties[] = [
 			{
 				displayName: 'Status',
 				name: 'status',
+				description: 'Whether the course is published or still a draft',
 				type: 'options',
 				options: COURSE_STATUS_OPTIONS,
 				default: 'draft',
@@ -212,6 +216,7 @@ export const courseFields: INodeProperties[] = [
 			{
 				displayName: 'Course Type',
 				name: 'courseType',
+				description: 'How the course\'s sections open to students',
 				type: 'options',
 				options: COURSE_TYPE_OPTIONS,
 				default: 'self_paced',
@@ -221,6 +226,7 @@ export const courseFields: INodeProperties[] = [
 			{
 				displayName: 'Privacy',
 				name: 'privacy',
+				description: 'Who can find and join the course',
 				type: 'options',
 				options: COURSE_PRIVACY_OPTIONS,
 				default: 'public',
@@ -231,6 +237,7 @@ export const courseFields: INodeProperties[] = [
 			{
 				displayName: 'Status',
 				name: 'status',
+				description: 'Whether the course is published or still a draft',
 				type: 'options',
 				options: COURSE_STATUS_OPTIONS,
 				default: 'published',
@@ -239,6 +246,7 @@ export const courseFields: INodeProperties[] = [
 			{
 				displayName: 'Title',
 				name: 'title',
+				description: 'The course\'s name',
 				type: 'string',
 				default: '',
 				placeholder: 'e.g. Getting Started',
@@ -267,6 +275,7 @@ export const courseFields: INodeProperties[] = [
 			{
 				displayName: 'Status',
 				name: 'status',
+				description: 'Whether the course is published or still a draft',
 				type: 'options',
 				options: [
 					{ name: 'Draft', value: 'draft' },
@@ -288,6 +297,7 @@ export const courseFields: INodeProperties[] = [
 			{
 				displayName: 'Sort By',
 				name: 'sortBy',
+				description: 'The field to sort courses by',
 				type: 'options',
 				options: [
 					{ name: 'Newest', value: 'latest', description: 'Newest first' },
@@ -298,5 +308,5 @@ export const courseFields: INodeProperties[] = [
 			},
 		],
 	},
-	simplifyField(show(['create', 'get', 'getAll', 'update'])),
+	...outputFields(show(['create', 'get', 'getAll', 'update']), 'id', COURSE_ALL_FIELDS),
 ];

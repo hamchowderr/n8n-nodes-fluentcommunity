@@ -1,6 +1,6 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { COMMENT_SIMPLE_FIELDS, commentLocator, postLocator } from '../../shared/descriptions';
-import { getManyFields, operationRouting, simplifyField } from '../../shared/routing';
+import { COMMENT_SIMPLE_FIELDS, commentLocator, postLocator, COMMENT_ALL_FIELDS } from '../../shared/descriptions';
+import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['comment'], operation });
 
@@ -115,5 +115,5 @@ export const commentFields: INodeProperties[] = [
 	},
 	// The comments route is not paginated: Limit only trims the output.
 	...getManyFields(show(['getAll']), { paginated: false }),
-	simplifyField(show(['create', 'get', 'getAll', 'update'])),
+	...outputFields(show(['create', 'get', 'getAll', 'update']), 'id', COMMENT_ALL_FIELDS),
 ];
