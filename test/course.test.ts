@@ -1,7 +1,7 @@
 import type { INodePropertyOptions } from 'n8n-workflow';
 import { describe, expect, it } from 'vitest';
 import { listSearch } from '../nodes/Fluentcommunity/listSearch';
-import { courseOperations } from '../nodes/Fluentcommunity/resources/course';
+import { courseFields, courseOperations } from '../nodes/Fluentcommunity/resources/course';
 import { courseStudentOperations } from '../nodes/Fluentcommunity/resources/courseStudent';
 import { resolvePathParameters } from '../nodes/Fluentcommunity/shared/routing';
 import { context, loader, rl } from './helpers';
@@ -46,40 +46,24 @@ describe('searchCourses', () => {
 	});
 });
 
-describe('Update Course keeps what the user left out', () => {
+describe('course operations', () => {
 	const courseOp = (value: string) =>
 		(courseOperations.options as INodePropertyOptions[]).find((o) => o.value === value)!;
 
-	it('reads the course and sends the five fields the API requires', async () => {
-		const { ctx, request } = context({ courseId: rl('id', '3') }, [
-			{
-				statusCode: 200,
-				body: {
-					course: {
-						id: 3,
-						title: 'Old',
-						description: 'About',
-						privacy: 'public',
-						status: 'draft',
-						course_type: 'self_paced',
-					},
-				},
-			},
-		]);
-		const keep = courseOp('update').routing!.send!.preSend![1];
-		const out = await keep.call(ctx, {
-			url: '/admin/courses/3',
+	it('Update sends the fields as set, with no read first', () => {
+		expect(courseOp('update').routing!.send!.preSend).toHaveLength(1);
+		expect(courseOp('update').routing!.request).toMatchObject({
 			method: 'PUT',
-			body: { title: 'New' },
+			url: '/admin/courses/{courseId}',
 		});
-		expect(request.mock.calls[0][1]).toMatchObject({ method: 'GET', url: '/admin/courses/3' });
-		expect(out.body).toEqual({
-			title: 'New',
-			description: 'About',
-			privacy: 'public',
-			status: 'draft',
-			course_type: 'self_paced',
-		});
+	});
+
+	it('Update requires the five fields the API documents as required', () => {
+		const required = courseFields
+			.filter((f) => f.required && f.displayOptions?.show?.operation?.includes('update'))
+			.map((f) => f.name)
+			.sort();
+		expect(required).toEqual(['courseId', 'courseType', 'description', 'privacy', 'status', 'title']);
 	});
 
 	it('Delete returns deleted', () => {

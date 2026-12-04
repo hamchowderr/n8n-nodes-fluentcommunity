@@ -24,4 +24,6 @@ The facts every request has to respect. Full detail and sources: `docs/research/
   - `GET /feeds?space=…` leaves the space's pinned post out of `feeds.data` unless `disable_sticky=yes` is sent (live, 2026-12-04).
   - Records created together share a `created_at` second (two profiles at 00:05:53 on nodes-lab), so the trigger cursor must hold every ID at the newest second (live, 2026-12-04).
 
+- No workarounds (Chowderr, 2026-12-04): follow each route as documented. No pre-reads to fill required fields, no read-backs to return a record the API doesn't return, no lookups to translate an ID the API takes directly. If the API misbehaves, verify it on the lab against the latest plugin version and its changelog, then report it to WPManageNinja.
+
 - Pro operations: every operation that needs FluentCommunity Pro says so at the start of its description ("Requires FluentCommunity Pro."), and a 404 `rest_no_route` on a Pro route becomes "This operation needs FluentCommunity Pro".

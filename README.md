@@ -109,7 +109,7 @@ Welcome @{{ $json.username }}! Tell us what you're building. 👋
 
 - **🧩 Covers the free plugin.** Every operation except post topics works on free FluentCommunity. Topics need FluentCommunity Pro, and the node says so on the field.
 - **🔎 Pick, don't paste IDs.** Spaces, members, posts, comments and courses come from searchable lists. You can also enter a slug, username, ID or the page address you copied from the portal.
-- **✏️ Updates that change only what you set.** FluentCommunity clears a post's title and topics if an update leaves them out. The node reads the current values first and sends them back, so an update never wipes a field you didn't touch.
+- **📐 Follows the API as documented.** Each operation sends exactly what FluentCommunity's REST API documents. There are no hidden extra requests, and nothing is worked around. Where the API replaces a whole record on update, the node says so on the field.
 - **⏱️ A trigger that doesn't replay history.** The first check after you activate a workflow only records where to start. Old members and posts never fire it, even when several were created in the same second.
 - **🔐 Your WordPress login, nothing else.** It uses a WordPress application password. No plugin to install on the site and no third-party service in between.
 - **🛡️ Works on awkward hosts.** Plain-permalink sites and hosts that block PUT, PATCH or DELETE are both handled by credential settings.
@@ -136,7 +136,7 @@ Welcome @{{ $json.username }}! Tell us what you're building. 👋
 └───────────────────────────────────────────────────┘
 ```
 
-The action node is declarative: each operation maps to one FluentCommunity route, with small hooks where the API needs help. Those hooks find a space by slug, read a record before updating it, unwrap list responses and simplify the output. The trigger asks for the newest records on each poll and keeps a cursor of the last creation time and IDs it saw, so it emits each record once.
+The action node is declarative: each operation maps to one FluentCommunity route, with small hooks where the API needs help. Those hooks send a space as its slug, unwrap list responses and trim the output to what you asked for. The trigger asks for the newest records on each poll and keeps a cursor of the last creation time and IDs it saw, so it emits each record once.
 
 ---
 
@@ -211,10 +211,11 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 ## 📖 Usage
 
 - **Posts** are written in Markdown. Mention a member with `@username`. A post goes into the space you choose, as the credential's user. FluentCommunity refuses the same text in the same space twice within a week.
-- **Update Post** changes only what you set. FluentCommunity needs the post text on every update and clears the title and topics when they are left out, so the node reads the current values first and sends them for you.
+- **Update Post** replaces the post, as FluentCommunity's API does: the text is required, and a title or topics left out are cleared. **Update Course** likewise needs the title, description, course type, privacy and status every time.
 - **Comments** always start from a post: choose the post, then the comment. Get Many returns every comment and reply on the post, oldest first.
 - **Members and users.** The Member picker finds community profiles by username. Adding someone to a space or course uses the User picker, which takes a WordPress user ID, so you can add users who have no community profile yet.
-- **Update Space** follows a changed slug and returns the space as saved.
+- **Update Space** returns FluentCommunity's reply: a message and the space's address, which shows the new slug if you changed it. Use **Get** to read the saved space.
+- **Update Member** takes the WordPress user ID, as the API does. A member's `user_id` field holds it.
 - The node and trigger see what the credential's user can see. Posts in spaces the user hasn't joined, and posts by blocked members, are left out.
 
 ---

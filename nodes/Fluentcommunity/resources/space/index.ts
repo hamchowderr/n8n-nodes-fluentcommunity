@@ -5,8 +5,7 @@ import {
 	spaceLocator,
 	SPACE_ALL_FIELDS,
 } from '../../shared/descriptions';
-import { getManyFields, operationRouting, simplify, outputFields } from '../../shared/routing';
-import { readSpaceAfterUpdate } from './hooks';
+import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['space'], operation });
 
@@ -64,11 +63,11 @@ export const spaceOperations: INodeProperties = {
 			name: 'Update',
 			value: 'update',
 			action: 'Update space',
-			description: "Change a space's name, description, privacy or group",
+			description:
+				"Change a space's name, description, privacy or group. Returns FluentCommunity's message and the space's address.",
 			routing: operationRouting({
 				method: 'PUT',
 				path: '/spaces/{spaceSlug}/by-slug',
-				postReceive: [readSpaceAfterUpdate, simplify(SPACE_SIMPLE_FIELDS)],
 			}),
 		},
 	],
@@ -190,5 +189,5 @@ export const spaceFields: INodeProperties[] = [
 		options: optionalSpaceFields('data', true),
 	},
 	...getManyFields(show(['getAll'])),
-	...outputFields(show(['create', 'get', 'getAll', 'update']), 'id', SPACE_ALL_FIELDS),
+	...outputFields(show(['create', 'get', 'getAll']), 'id', SPACE_ALL_FIELDS),
 ];

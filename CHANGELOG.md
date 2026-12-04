@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Follow the documented update routes, with no extra reads: Update Post requires the text (a title or topics left out are cleared), Update Course requires its five documented fields, Update Space returns the API's reply, and Update Member takes the WordPress user ID.
 - AI agent ready: an `Output` option (Simplified, Raw, Selected Fields) replaces `Simplify`, and every record picker and field has a description an agent can use.
 - FluentCommunity node: Space, Space Member, Member, Post, Comment, Course and Course Student resources.
 - FluentCommunity Trigger: polling for new members, new posts and new space members.

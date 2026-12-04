@@ -4,6 +4,7 @@ import {
 	MEMBER_STATUS_OPTIONS,
 	SORT_DIRECTION_OPTIONS,
 	memberLocator,
+	userLocator,
 	MEMBER_ALL_FIELDS,
 } from '../../shared/descriptions';
 import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
@@ -48,7 +49,7 @@ export const memberOperations: INodeProperties = {
 			description: "Change a member's status: approve, block or reactivate them",
 			routing: operationRouting({
 				method: 'PATCH',
-				path: '/members/{memberUserId}',
+				path: '/members/{userId}',
 				rootProperty: 'member',
 				simplifyFields: MEMBER_SIMPLE_FIELDS,
 			}),
@@ -58,7 +59,8 @@ export const memberOperations: INodeProperties = {
 };
 
 export const memberFields: INodeProperties[] = [
-	{ ...memberLocator, displayOptions: { show: show(['get', 'update']) } },
+	{ ...memberLocator, displayOptions: { show: show(['get']) } },
+	{ ...userLocator, displayOptions: { show: show(['update']) } },
 	{
 		displayName: 'Status',
 		name: 'status',
