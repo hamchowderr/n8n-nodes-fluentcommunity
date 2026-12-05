@@ -546,7 +546,7 @@ Cursor: the newest `created_at` seen plus the IDs seen at that second (`created_
 
 Post IDs: `id`. Member IDs: `user_id`. Space member IDs: the pivot row `id`.
 
-A New Comment event needs a route that lists comments across the community; there is none (§9.5), so it is a later issue.
+A New Comment event needs a route that lists comments across the community; there is none (§9.5). Dropped (Chowderr, 2026-12-05).
 
 ## 5. Gotchas
 
@@ -595,8 +595,31 @@ A New Comment event needs a route that lists comments across the community; ther
 | Course Student | Add | `POST /admin/courses/{id}/students` |
 | | Get Many | `GET /admin/courses/{id}/students` |
 | | Remove | `DELETE /admin/courses/{id}/students/{user_id}` |
+| | Reset Progress | `DELETE /admin/courses/{id}/students/{user_id}/progress` |
+| Course Section | Create | `POST /admin/courses/{id}/sections` |
+| | Delete | `DELETE /admin/courses/{id}/sections/{section_id}` |
+| | Get | `GET /admin/courses/{id}/sections/{section_id}` |
+| | Get Many | `GET /admin/courses/{id}/sections` |
+| | Update | `PATCH /admin/courses/{id}/sections/{section_id}` |
+| Course Lesson | Create | `POST /admin/courses/{id}/lessons` |
+| | Delete | `DELETE /admin/courses/{id}/lessons/{lesson_id}` |
+| | Get | `GET /admin/courses/{id}/lessons/{lesson_id}` |
+| | Get Many | `GET /admin/courses/{id}/lessons` |
+| | Update | `PATCH /admin/courses/{id}/lessons/{lesson_id}` |
+| Space Group | Create | `POST /spaces/space_groups` |
+| | Delete | `DELETE /spaces/space_groups/{id}` |
+| | Get Many | `GET /spaces/space_groups` |
+| | Move Space | `PATCH /spaces/space_groups/move-space` |
+| | Update | `PUT /spaces/space_groups/{id}` |
+| Post (reactions) | Add / Remove Reaction | `POST /feeds/{id}/react` (`react_type`, `remove`) |
+| | Get Reactions | `GET /feeds/{id}/reactions` |
+| Comment (reactions) | Add / Remove Reaction | `POST /feeds/{post}/comments/{id}/reactions` (`state`) |
+| | Get Reactions | `GET /comments/{id}/reactions` |
+| Notification | Get Many | `GET /notifications` |
+| | Mark as Read | `POST /notifications/mark-read/{id}/single` |
+| | Mark All as Read | `POST /notifications/mark-all-read` |
 
-Later issues: invitations, course content (sections, lessons, create/update/delete course), space groups, reactions, notifications, and the Pro modules (moderation, scheduled posts, documents, leaderboard, course reviews, bulk member import).
+Added in 0.2.0 (2026-12-05): space groups, reactions, notifications, course sections and lessons, student progress reset. Invitations need Pro in practice (§5 rules file). Later: the Pro modules (invitations, moderation, scheduled posts, documents, leaderboard, course reviews, bulk member import).
 
 ## 7. Prior art
 
