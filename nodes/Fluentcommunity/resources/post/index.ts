@@ -11,8 +11,11 @@ import {
 	postLocator,
 	spaceLocator,
 	POST_ALL_FIELDS,
+	REACTION_ALL_FIELDS,
+	REACTION_SIMPLE_FIELDS,
 } from '../../shared/descriptions';
 import {
+	addToBody,
 	getManyFields,
 	operationRouting,
 	parameterToBody,
@@ -70,6 +73,14 @@ export const postOperations: INodeProperties = {
 	displayOptions: { show: { resource: ['post'] } },
 	options: [
 		{
+			name: 'Add Reaction',
+			value: 'addReaction',
+			action: 'Add reaction to post',
+			description:
+				'Like or bookmark a post as the connected user. Reacting twice is not an error.',
+			routing: operationRouting({ method: 'POST', path: '/feeds/{postId}/react' }),
+		},
+		{
 			name: 'Create',
 			value: 'create',
 			action: 'Create post',
@@ -116,6 +127,29 @@ export const postOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Get Reactions',
+			value: 'getReactions',
+			action: 'Get reactions to post',
+			description: 'List the members who liked a post (up to 100)',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/feeds/{postId}/reactions',
+				rootProperty: 'reactions',
+				simplifyFields: REACTION_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Remove Reaction',
+			value: 'removeReaction',
+			action: 'Remove reaction from post',
+			description: "Take back the connected user's like or bookmark on a post",
+			routing: operationRouting({
+				method: 'POST',
+				path: '/feeds/{postId}/react',
+				preSend: [addToBody({ remove: true })],
+			}),
+		},
+		{
 			name: 'Update',
 			value: 'update',
 			action: 'Update post',
@@ -134,7 +168,27 @@ export const postOperations: INodeProperties = {
 
 export const postFields: INodeProperties[] = [
 	{ ...spaceLocator, displayOptions: { show: show(['create']) } },
-	{ ...postLocator, displayOptions: { show: show(['delete', 'get', 'update']) } },
+	{
+		...postLocator,
+		displayOptions: {
+			show: show(['addReaction', 'delete', 'get', 'getReactions', 'removeReaction', 'update']),
+		},
+	},
+	{
+		displayName: 'Reaction',
+		name: 'reactType',
+		description: 'Like the post, or bookmark it for the connected user',
+		type: 'options',
+		options: [
+			{ name: 'Bookmark', value: 'bookmark' },
+			{ name: 'Like', value: 'like' },
+		],
+		default: 'like',
+		displayOptions: { show: show(['addReaction', 'removeReaction']) },
+		routing: { send: { type: 'body', property: 'react_type' } },
+	},
+	...getManyFields(show(['getReactions']), { paginated: false }),
+	...outputFields(show(['getReactions']), 'id', REACTION_ALL_FIELDS),
 	{
 		displayName: 'Message',
 		name: 'message',

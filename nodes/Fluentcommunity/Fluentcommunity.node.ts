@@ -4,6 +4,7 @@ import { commentFields, commentOperations } from './resources/comment';
 import { courseFields, courseOperations } from './resources/course';
 import { courseStudentFields, courseStudentOperations } from './resources/courseStudent';
 import { memberFields, memberOperations } from './resources/member';
+import { notificationFields, notificationOperations } from './resources/notification';
 import { postFields, postOperations } from './resources/post';
 import { spaceFields, spaceOperations } from './resources/space';
 import { spaceGroupFields, spaceGroupOperations } from './resources/spaceGroup';
@@ -20,7 +21,7 @@ export class Fluentcommunity implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Manage spaces, space groups, members, posts, comments and courses in FluentCommunity',
+		description: 'Manage spaces, members, posts, comments, reactions, notifications and courses in FluentCommunity',
 		defaults: {
 			name: 'FluentCommunity',
 		},
@@ -48,6 +49,7 @@ export class Fluentcommunity implements INodeType {
 					{ name: 'Course', value: 'course' },
 					{ name: 'Course Student', value: 'courseStudent' },
 					{ name: 'Member', value: 'member' },
+					{ name: 'Notification', value: 'notification' },
 					{ name: 'Post', value: 'post' },
 					{ name: 'Space', value: 'space' },
 					{ name: 'Space Group', value: 'spaceGroup' },
@@ -63,6 +65,8 @@ export class Fluentcommunity implements INodeType {
 			...courseStudentFields,
 			memberOperations,
 			...memberFields,
+			notificationOperations,
+			...notificationFields,
 			postOperations,
 			...postFields,
 			spaceOperations,

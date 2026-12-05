@@ -526,3 +526,27 @@ export const COURSE_ALL_FIELDS = [
 	'type',
 	'updated_at',
 ];
+
+/** Fields kept by 'Simplified' for a reaction: who reacted, and when. */
+export const REACTION_SIMPLE_FIELDS = [
+	'id',
+	'user_id',
+	'type',
+	'object_type',
+	'object_id',
+	'created_at',
+	'xprofile',
+];
+
+/** Every field a reaction has (source 2.17.0: the model hides `ip_address`), for 'Selected Fields'. */
+export const REACTION_ALL_FIELDS = [
+	'created_at',
+	'id',
+	'object_id',
+	'object_type',
+	'parent_id',
+	'type',
+	'updated_at',
+	'user_id',
+	'xprofile',
+];

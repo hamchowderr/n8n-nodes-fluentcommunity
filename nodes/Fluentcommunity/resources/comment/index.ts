@@ -1,6 +1,13 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { COMMENT_SIMPLE_FIELDS, commentLocator, postLocator, COMMENT_ALL_FIELDS } from '../../shared/descriptions';
-import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
+import {
+	COMMENT_ALL_FIELDS,
+	COMMENT_SIMPLE_FIELDS,
+	commentLocator,
+	postLocator,
+	REACTION_ALL_FIELDS,
+	REACTION_SIMPLE_FIELDS,
+} from '../../shared/descriptions';
+import { addToBody, getManyFields, operationRouting, outputFields } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['comment'], operation });
 
@@ -23,6 +30,17 @@ export const commentOperations: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['comment'] } },
 	options: [
+		{
+			name: 'Add Reaction',
+			value: 'addReaction',
+			action: 'Add reaction to comment',
+			description: 'Like a comment as the connected user',
+			routing: operationRouting({
+				method: 'POST',
+				path: '/feeds/{postId}/comments/{commentId}/reactions',
+				preSend: [addToBody({ state: true })],
+			}),
+		},
 		{
 			name: 'Create',
 			value: 'create',
@@ -71,6 +89,29 @@ export const commentOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Get Reactions',
+			value: 'getReactions',
+			action: 'Get reactions to comment',
+			description: 'List the members who liked a comment (up to 100)',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/comments/{commentId}/reactions',
+				rootProperty: 'reactions',
+				simplifyFields: REACTION_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Remove Reaction',
+			value: 'removeReaction',
+			action: 'Remove reaction from comment',
+			description: "Take back the connected user's like on a comment",
+			routing: operationRouting({
+				method: 'POST',
+				path: '/feeds/{postId}/comments/{commentId}/reactions',
+				preSend: [addToBody({ state: false })],
+			}),
+		},
+		{
 			name: 'Update',
 			value: 'update',
 			action: 'Update comment',
@@ -90,9 +131,25 @@ export const commentFields: INodeProperties[] = [
 	{
 		...postLocator,
 		description: 'The post the comment is on',
-		displayOptions: { show: show(['create', 'delete', 'get', 'getAll', 'update']) },
+		displayOptions: {
+			show: show([
+				'addReaction',
+				'create',
+				'delete',
+				'get',
+				'getAll',
+				'getReactions',
+				'removeReaction',
+				'update',
+			]),
+		},
 	},
-	{ ...commentLocator, displayOptions: { show: show(['delete', 'get', 'update']) } },
+	{
+		...commentLocator,
+		displayOptions: {
+			show: show(['addReaction', 'delete', 'get', 'getReactions', 'removeReaction', 'update']),
+		},
+	},
 	{ ...commentText, displayOptions: { show: show(['create', 'update']) } },
 	{
 		displayName: 'Additional Fields',
@@ -116,4 +173,6 @@ export const commentFields: INodeProperties[] = [
 	// The comments route is not paginated: Limit only trims the output.
 	...getManyFields(show(['getAll']), { paginated: false }),
 	...outputFields(show(['create', 'get', 'getAll', 'update']), 'id', COMMENT_ALL_FIELDS),
+	...getManyFields(show(['getReactions']), { paginated: false }),
+	...outputFields(show(['getReactions']), 'id', REACTION_ALL_FIELDS),
 ];
