@@ -33,7 +33,7 @@
 
 Two nodes and one credential:
 
-- **FluentCommunity** works with spaces, members, posts, comments, courses and course students. It does what the WordPress user behind the credential can do in the community.
+- **FluentCommunity** works with spaces, space groups, members, posts, comments, reactions, notifications, courses with their sections and lessons, and course students. It does what the WordPress user behind the credential can do in the community.
 - **FluentCommunity Trigger** watches for new members, new posts and new space members, and starts your workflow once for each one.
 
 Typical workflows:
@@ -108,7 +108,7 @@ Welcome @{{ $json.username }}! Tell us what you're building. 👋
 ## 🎯 Why this node?
 
 - **🧩 Covers the free plugin.** Every operation except post topics works on free FluentCommunity. Topics need FluentCommunity Pro, and the node says so on the field.
-- **🔎 Pick, don't paste IDs.** Spaces, members, posts, comments and courses come from searchable lists. You can also enter a slug, username, ID or the page address you copied from the portal.
+- **🔎 Pick, don't paste IDs.** Spaces, space groups, members, posts, comments, courses, sections and lessons come from searchable lists. You can also enter a slug, username, ID or the page address you copied from the portal.
 - **📐 Follows the API as documented.** Each operation sends exactly what FluentCommunity's REST API documents. There are no hidden extra requests, and nothing is worked around. Where the API replaces a whole record on update, the node says so on the field.
 - **⏱️ A trigger that doesn't replay history.** The first check after you activate a workflow only records where to start. Old members and posts never fire it, even when several were created in the same second.
 - **🔐 Your WordPress login, nothing else.** It uses a WordPress application password. No plugin to install on the site and no third-party service in between.
@@ -152,15 +152,19 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
 | Resource | Operations |
 |---|---|
-| Comment | Create (or reply), Delete, Get, Get Many, Update |
+| Comment | Add Reaction, Create (or reply), Delete, Get, Get Many, Get Reactions, Remove Reaction, Update |
 | Course | Create, Delete, Get, Get Many, Update |
-| Course Student | Add, Get Many, Remove |
+| Course Lesson | Create, Delete, Get, Get Many, Update |
+| Course Section | Create, Delete, Get, Get Many, Update |
+| Course Student | Add, Get Many, Remove, Reset Progress |
 | Member | Get, Get Many, Update (approve, block or reactivate) |
-| Post | Create, Delete, Get, Get Many, Update |
+| Notification | Get Many, Mark All as Read, Mark as Read |
+| Post | Add Reaction (like or bookmark), Create, Delete, Get, Get Many, Get Reactions, Remove Reaction, Update |
 | Space | Create, Delete, Get, Get Many, Update |
+| Space Group | Create, Delete, Get Many, Move Space, Update |
 | Space Member | Add (also approves a join request or changes a role), Get Many, Remove |
 
-Spaces, members, posts, comments and courses can be picked from a searchable list or entered by slug, username or ID. Spaces and members can also be entered by their page address. Get, Get Many, Create and Update return a simplified record (10 or fewer fields) by default. Set **Output** to **Raw** for the full record, or to **Selected Fields** to choose exactly which fields come back. The ID is always included.
+Spaces, space groups, members, posts, comments, courses, sections and lessons can be picked from a searchable list or entered by slug, username or ID. Spaces and members can also be entered by their page address. Get, Get Many, Create and Update return a simplified record (10 or fewer fields) by default. Set **Output** to **Raw** for the full record, or to **Selected Fields** to choose exactly which fields come back. The ID is always included.
 
 The node can be used as a tool by n8n AI agents. Every field has a description the agent can read, and **Selected Fields** keeps the agent's context small.
 
@@ -203,7 +207,7 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 ## ✅ Compatibility
 
 - n8n 2.46.1 or later.
-- Built against the FluentCommunity 2.16 REST API (`fluent-community/v2`). Post topics need FluentCommunity Pro.
+- Built against the FluentCommunity 2.16 and 2.17 REST API (`fluent-community/v2`). Post topics need FluentCommunity Pro.
 - Tested with n8n-workflow 3.4.1.
 
 ---
@@ -227,16 +231,14 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 - **Why can't I see some posts?** The node sees what the credential's user sees. Use a community admin to see posts in every space.
 - **Why does the trigger do nothing on its first run?** On purpose. The first poll after activation records where to start, so it doesn't fire for every member or post you already have. Use **Fetch Test Event** in the editor to get a sample record.
 - **Can it start a workflow the moment something happens?** Not yet. FluentCommunity has no outgoing webhooks, so the trigger polls. Choose the poll interval in the trigger.
-- **Why is there no New Comment event?** FluentCommunity has no route that lists comments across the whole community, only per post. It is on the roadmap.
+- **Why is there no New Comment event?** FluentCommunity has no route that lists comments across the whole community, only per post, so a New Comment event can't be built.
 - **My host blocks DELETE requests. What now?** Turn on **Send PUT, PATCH and DELETE as POST** in the credential.
 
 ---
 
 ## 🧭 Roadmap
 
-- Publish to npm and submit for n8n verification, so the node can be installed on n8n Cloud.
-- Pro operations (topics, leaderboards and more) once they can be tested against a Pro site.
-- A New Comment trigger event, if FluentCommunity adds a community-wide comment route.
+- Pro operations (invitations, topics, leaderboards and more) once they can be tested against a Pro site.
 
 ---
 

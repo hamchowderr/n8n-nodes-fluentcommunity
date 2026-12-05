@@ -22,6 +22,10 @@ The facts every request has to respect. Full detail and sources: `docs/research/
   - Space member rows return `user_id` as a string (live, 2026-12-03).
   - Update Course (`PUT /admin/courses/{id}`) answers 422 unless title, description, privacy, status and course_type are all sent (live, 2026-12-03).
   - `GET /feeds?space=…` leaves the space's pinned post out of `feeds.data` unless `disable_sticky=yes` is sent (live, 2026-12-04).
+  - Invitations need Pro in practice: the free plugin (2.16.0 and 2.17.0) never registers `InvitationModule`, so `GET /invitations` is 404 `rest_no_route` on the free lab, although the vendor docs mark the routes Core (live + source, 2026-12-05).
+  - `GET /spaces/space_groups` is not paginated and nests each group's spaces; `?options_only=1` returns only `id` and `title`. Update Space Group reads `description` unconditionally, so leaving it out clears it. Delete refuses a group that still has spaces (source 2.17.0 + live, 2026-12-05).
+  - `GET /feeds/{id}/reactions` and `GET /comments/{id}/reactions` list only likes (bookmarks are left out), at most 100, not paginated. A second like on a post is a 200 "You have already reacted" (source 2.17.0 + live, 2026-12-05).
+  - Course sections and lessons: Create Lesson always makes a draft; the PATCH routes change only the fields sent, and publishing a lesson sets `scheduled_at` (live, 2026-12-05).
   - Records created together share a `created_at` second (two profiles at 00:05:53 on nodes-lab), so the trigger cursor must hold every ID at the newest second (live, 2026-12-04).
 
 - No workarounds (Chowderr, 2026-12-04): follow each route as documented. No pre-reads to fill required fields, no read-backs to return a record the API doesn't return, no lookups to translate an ID the API takes directly. If the API misbehaves, verify it on the lab against the latest plugin version and its changelog, then report it to WPManageNinja.
