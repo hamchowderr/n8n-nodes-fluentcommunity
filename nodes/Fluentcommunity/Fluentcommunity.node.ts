@@ -6,6 +6,7 @@ import { courseStudentFields, courseStudentOperations } from './resources/course
 import { memberFields, memberOperations } from './resources/member';
 import { postFields, postOperations } from './resources/post';
 import { spaceFields, spaceOperations } from './resources/space';
+import { spaceGroupFields, spaceGroupOperations } from './resources/spaceGroup';
 import { spaceMemberFields, spaceMemberOperations } from './resources/spaceMember';
 
 export class Fluentcommunity implements INodeType {
@@ -19,7 +20,7 @@ export class Fluentcommunity implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Manage spaces, members, posts, comments and courses in FluentCommunity',
+		description: 'Manage spaces, space groups, members, posts, comments and courses in FluentCommunity',
 		defaults: {
 			name: 'FluentCommunity',
 		},
@@ -49,6 +50,7 @@ export class Fluentcommunity implements INodeType {
 					{ name: 'Member', value: 'member' },
 					{ name: 'Post', value: 'post' },
 					{ name: 'Space', value: 'space' },
+					{ name: 'Space Group', value: 'spaceGroup' },
 					{ name: 'Space Member', value: 'spaceMember' },
 				],
 				default: 'space',
@@ -65,6 +67,8 @@ export class Fluentcommunity implements INodeType {
 			...postFields,
 			spaceOperations,
 			...spaceFields,
+			spaceGroupOperations,
+			...spaceGroupFields,
 			spaceMemberOperations,
 			...spaceMemberFields,
 		],

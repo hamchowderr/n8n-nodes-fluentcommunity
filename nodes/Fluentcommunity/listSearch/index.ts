@@ -132,6 +132,21 @@ export const listSearch = {
 		extraQs: { disable_sticky: 'yes' },
 	}),
 	searchComments,
+	searchSpaceIds: makeSearch({
+		endpoint: '/spaces/all-spaces',
+		dataPath: 'spaces.data',
+		label: (r) => `${String(r.title)} (#${String(r.id)})`,
+		value: (r) => String(r.id),
+		localFilter: true,
+	}),
+	searchSpaceGroups: makeSearch({
+		endpoint: '/spaces/space_groups',
+		dataPath: 'groups',
+		label: (r) => `${String(r.title)} (#${String(r.id)})`,
+		value: (r) => String(r.id),
+		extraQs: { options_only: 1 },
+		localFilter: true,
+	}),
 	searchCourses: makeSearch({
 		endpoint: '/admin/courses',
 		dataPath: 'courses.data',
