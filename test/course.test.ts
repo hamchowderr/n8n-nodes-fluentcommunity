@@ -73,3 +73,22 @@ describe('course operations', () => {
 		});
 	});
 });
+
+describe('searchSections and searchLessons', () => {
+	it("list the chosen course's sections, filtered locally", async () => {
+		const { ctx, request } = loader([
+			{ sections: [{ id: 8, title: 'Section 1' }, { id: 9, title: 'Wrap-up' }] },
+		]);
+		(ctx as unknown as { getCurrentNodeParameter: () => string }).getCurrentNodeParameter = () => '7';
+		const out = await listSearch.searchSections.call(ctx, 'wrap');
+		expect(out.results).toEqual([{ name: 'Wrap-up (#9)', value: '9' }]);
+		expect(request.mock.calls[0][1].url).toContain('/admin/courses/7/sections');
+	});
+
+	it('return nothing until a course is chosen', async () => {
+		const { ctx, request } = loader([]);
+		(ctx as unknown as { getCurrentNodeParameter: () => string }).getCurrentNodeParameter = () => '';
+		expect((await listSearch.searchLessons.call(ctx)).results).toEqual([]);
+		expect(request).not.toHaveBeenCalled();
+	});
+});

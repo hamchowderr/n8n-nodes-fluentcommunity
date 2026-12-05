@@ -289,6 +289,68 @@ export const spaceIdLocator: INodeProperties = {
 	],
 };
 
+/** A section of the chosen course, by ID. The list shows that course's sections. */
+export const sectionLocator: INodeProperties = {
+	displayName: 'Section',
+	name: 'sectionId',
+	description: 'The course section, by its numeric ID',
+	type: 'resourceLocator',
+	default: { mode: 'list', value: '' },
+	required: true,
+	modes: [
+		{
+			displayName: 'From List',
+			name: 'list',
+			type: 'list',
+			placeholder: 'Select a section...',
+			typeOptions: { searchListMethod: 'searchSections', searchable: true },
+		},
+		{
+			displayName: 'By ID',
+			name: 'id',
+			type: 'string',
+			placeholder: 'e.g. 8',
+			validation: [
+				{
+					type: 'regex',
+					properties: { regex: '^[0-9]+$', errorMessage: 'Enter a number, e.g. 8' },
+				},
+			],
+		},
+	],
+};
+
+/** A lesson of the chosen course, by ID. The list shows that course's lessons. */
+export const lessonLocator: INodeProperties = {
+	displayName: 'Lesson',
+	name: 'lessonId',
+	description: 'The lesson, by its numeric ID',
+	type: 'resourceLocator',
+	default: { mode: 'list', value: '' },
+	required: true,
+	modes: [
+		{
+			displayName: 'From List',
+			name: 'list',
+			type: 'list',
+			placeholder: 'Select a lesson...',
+			typeOptions: { searchListMethod: 'searchLessons', searchable: true },
+		},
+		{
+			displayName: 'By ID',
+			name: 'id',
+			type: 'string',
+			placeholder: 'e.g. 9',
+			validation: [
+				{
+					type: 'regex',
+					properties: { regex: '^[0-9]+$', errorMessage: 'Enter a number, e.g. 9' },
+				},
+			],
+		},
+	],
+};
+
 export const MEMBER_STATUS_OPTIONS = [
 	{ name: 'Active', value: 'active' },
 	{ name: 'Blocked', value: 'blocked', description: 'Hides their posts and comments' },
@@ -549,4 +611,57 @@ export const REACTION_ALL_FIELDS = [
 	'updated_at',
 	'user_id',
 	'xprofile',
+];
+
+/** Every field a course section or lesson has (live, nodes-lab, 2026-12-05). Sections add `lessons`. */
+export const COURSE_CONTENT_ALL_FIELDS = [
+	'comments_count',
+	'content_type',
+	'created_at',
+	'expired_at',
+	'featured_image',
+	'id',
+	'is_sticky',
+	'message',
+	'message_rendered',
+	'meta',
+	'parent_id',
+	'priority',
+	'privacy',
+	'reactions_count',
+	'scheduled_at',
+	'slug',
+	'space_id',
+	'status',
+	'title',
+	'type',
+	'updated_at',
+	'user_id',
+];
+
+/** Fields kept by 'Simplified' for a course section. */
+export const SECTION_SIMPLE_FIELDS = [
+	'id',
+	'title',
+	'slug',
+	'status',
+	'priority',
+	'space_id',
+	'scheduled_at',
+	'created_at',
+	'updated_at',
+];
+
+/** Fields kept by 'Simplified' for a lesson. `parent_id` is its section. */
+export const LESSON_SIMPLE_FIELDS = [
+	'id',
+	'title',
+	'slug',
+	'status',
+	'parent_id',
+	'space_id',
+	'priority',
+	'message',
+	'scheduled_at',
+	'updated_at',
 ];

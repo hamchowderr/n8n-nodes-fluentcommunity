@@ -2,6 +2,8 @@ import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from '
 import { listSearch, loadOptions } from './listSearch';
 import { commentFields, commentOperations } from './resources/comment';
 import { courseFields, courseOperations } from './resources/course';
+import { courseLessonFields, courseLessonOperations } from './resources/courseLesson';
+import { courseSectionFields, courseSectionOperations } from './resources/courseSection';
 import { courseStudentFields, courseStudentOperations } from './resources/courseStudent';
 import { memberFields, memberOperations } from './resources/member';
 import { notificationFields, notificationOperations } from './resources/notification';
@@ -21,7 +23,7 @@ export class Fluentcommunity implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Manage spaces, members, posts, comments, reactions, notifications and courses in FluentCommunity',
+		description: 'Manage spaces, members, posts, comments, reactions, notifications and courses with their sections and lessons in FluentCommunity',
 		defaults: {
 			name: 'FluentCommunity',
 		},
@@ -47,6 +49,8 @@ export class Fluentcommunity implements INodeType {
 				options: [
 					{ name: 'Comment', value: 'comment' },
 					{ name: 'Course', value: 'course' },
+					{ name: 'Course Lesson', value: 'courseLesson' },
+					{ name: 'Course Section', value: 'courseSection' },
 					{ name: 'Course Student', value: 'courseStudent' },
 					{ name: 'Member', value: 'member' },
 					{ name: 'Notification', value: 'notification' },
@@ -61,6 +65,10 @@ export class Fluentcommunity implements INodeType {
 			...commentFields,
 			courseOperations,
 			...courseFields,
+			courseLessonOperations,
+			...courseLessonFields,
+			courseSectionOperations,
+			...courseSectionFields,
 			courseStudentOperations,
 			...courseStudentFields,
 			memberOperations,
