@@ -227,6 +227,68 @@ export const courseLocator: INodeProperties = {
 	],
 };
 
+/** A space group, by ID (the space group routes take the numeric ID). */
+export const spaceGroupLocator: INodeProperties = {
+	displayName: 'Space Group',
+	name: 'groupId',
+	description: 'The space group, by its numeric ID',
+	type: 'resourceLocator',
+	default: { mode: 'list', value: '' },
+	required: true,
+	modes: [
+		{
+			displayName: 'From List',
+			name: 'list',
+			type: 'list',
+			placeholder: 'Select a space group...',
+			typeOptions: { searchListMethod: 'searchSpaceGroups', searchable: true },
+		},
+		{
+			displayName: 'By ID',
+			name: 'id',
+			type: 'string',
+			placeholder: 'e.g. 4',
+			validation: [
+				{
+					type: 'regex',
+					properties: { regex: '^[0-9]+$', errorMessage: 'Enter a number, e.g. 4' },
+				},
+			],
+		},
+	],
+};
+
+/** A space or course, by numeric ID, for the few routes that take an ID instead of a slug. */
+export const spaceIdLocator: INodeProperties = {
+	displayName: 'Space',
+	name: 'spaceId',
+	description: 'The space or course, by its numeric ID',
+	type: 'resourceLocator',
+	default: { mode: 'list', value: '' },
+	required: true,
+	modes: [
+		{
+			displayName: 'From List',
+			name: 'list',
+			type: 'list',
+			placeholder: 'Select a space...',
+			typeOptions: { searchListMethod: 'searchSpaceIds', searchable: true },
+		},
+		{
+			displayName: 'By ID',
+			name: 'id',
+			type: 'string',
+			placeholder: 'e.g. 3',
+			validation: [
+				{
+					type: 'regex',
+					properties: { regex: '^[0-9]+$', errorMessage: 'Enter a number, e.g. 3' },
+				},
+			],
+		},
+	],
+};
+
 export const MEMBER_STATUS_OPTIONS = [
 	{ name: 'Active', value: 'active' },
 	{ name: 'Blocked', value: 'blocked', description: 'Hides their posts and comments' },
