@@ -81,13 +81,26 @@ export const courseStudentOperations: INodeProperties = {
 				path: '/admin/courses/{courseId}/students/{userId}',
 			}),
 		},
+		{
+			name: 'Reset Progress',
+			value: 'resetProgress',
+			action: 'Reset course student progress',
+			description: "Clear a student's completed lessons so they start the course again",
+			routing: operationRouting({
+				method: 'DELETE',
+				path: '/admin/courses/{courseId}/students/{userId}/progress',
+			}),
+		},
 	],
 	default: 'add',
 };
 
 export const courseStudentFields: INodeProperties[] = [
-	{ ...courseLocator, displayOptions: { show: show(['add', 'getAll', 'remove']) } },
-	{ ...userLocator, displayOptions: { show: show(['add', 'remove']) } },
+	{
+		...courseLocator,
+		displayOptions: { show: show(['add', 'getAll', 'remove', 'resetProgress']) },
+	},
+	{ ...userLocator, displayOptions: { show: show(['add', 'remove', 'resetProgress']) } },
 	...getManyFields(show(['getAll'])),
 	{
 		displayName: 'Filters',

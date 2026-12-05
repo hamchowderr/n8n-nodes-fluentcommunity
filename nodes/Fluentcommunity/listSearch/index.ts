@@ -104,6 +104,33 @@ async function searchComments(
 	return { results };
 }
 
+/**
+ * Sections or lessons of the course chosen in the node. These routes return
+ * the whole list in one response with no search, so it is filtered here.
+ */
+function searchCourseContent(kind: 'sections' | 'lessons') {
+	return async function (
+		this: ILoadOptionsFunctions,
+		filter?: string,
+	): Promise<INodeListSearchResult> {
+		const courseId = String(
+			this.getCurrentNodeParameter('courseId', { extractValue: true }) ?? '',
+		).trim();
+		if (!/^[0-9]+$/.test(courseId)) return { results: [] };
+		const response = await fluentApiRequest.call(this, 'GET', `/admin/courses/${courseId}/${kind}`);
+		const records = getPath(response, kind);
+		const list = Array.isArray(records) ? (records as IDataObject[]) : [];
+		const needle = (filter ?? '').toLowerCase();
+		const results = list
+			.map((record) => ({
+				name: `${String(record.title)} (#${String(record.id)})`,
+				value: String(record.id),
+			}))
+			.filter((item) => !needle || item.name.toLowerCase().includes(needle));
+		return { results };
+	};
+}
+
 export const listSearch = {
 	searchSpaces: makeSearch({
 		endpoint: '/spaces/all-spaces',
@@ -132,6 +159,8 @@ export const listSearch = {
 		extraQs: { disable_sticky: 'yes' },
 	}),
 	searchComments,
+	searchSections: searchCourseContent('sections'),
+	searchLessons: searchCourseContent('lessons'),
 	searchSpaceIds: makeSearch({
 		endpoint: '/spaces/all-spaces',
 		dataPath: 'spaces.data',
