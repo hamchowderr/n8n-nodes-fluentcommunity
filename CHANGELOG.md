@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (2026-12-05)
 
 - Follow the documented update routes, with no extra reads: Update Post requires the text (a title or topics left out are cleared), Update Course requires its five documented fields, Update Space returns the API's reply, and Update Member takes the WordPress user ID.
 - AI agent ready: an `Output` option (Simplified, Raw, Selected Fields) replaces `Simplify`, and every record picker and field has a description an agent can use.
