@@ -1,6 +1,16 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { SORT_DIRECTION_OPTIONS, spaceLocator, userLocator } from '../../shared/descriptions';
-import { getManyFields, operationRouting, parameterToBody } from '../../shared/routing';
+import {
+	SORT_DIRECTION_OPTIONS,
+	spaceIdLocator,
+	spaceLocator,
+	userLocator,
+} from '../../shared/descriptions';
+import {
+	getManyFields,
+	operationRouting,
+	parameterToBody,
+	parameterToQuery,
+} from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['spaceMember'], operation });
 
@@ -35,6 +45,19 @@ export const spaceMemberOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Get Non-Members',
+			value: 'getNonMembers',
+			action: 'Get users not in space',
+			description:
+				'Search the site users who are not in a space yet, to add them (up to 100). Needs space admin rights.',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/spaces/users/search',
+				rootProperty: 'users.data',
+				preSend: [parameterToQuery('spaceId', 'space_id')],
+			}),
+		},
+		{
 			name: 'Remove',
 			value: 'remove',
 			action: 'Remove space member',
@@ -52,6 +75,18 @@ export const spaceMemberOperations: INodeProperties = {
 export const spaceMemberFields: INodeProperties[] = [
 	{ ...spaceLocator, displayOptions: { show: show(['add', 'getAll', 'remove']) } },
 	{ ...userLocator, displayOptions: { show: show(['add', 'remove']) } },
+	{ ...spaceIdLocator, displayOptions: { show: show(['getNonMembers']) } },
+	{
+		displayName: 'Search',
+		name: 'search',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. nathan',
+		description: 'Matches the display name, or the email for admins who can list users',
+		displayOptions: { show: show(['getNonMembers']) },
+		routing: { send: { type: 'query', property: 'search' } },
+	},
+	...getManyFields(show(['getNonMembers']), { paginated: false }),
 	{
 		displayName: 'Role',
 		name: 'role',

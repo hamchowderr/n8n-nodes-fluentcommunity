@@ -1,7 +1,14 @@
-import type { INodeProperties } from 'n8n-workflow';
+import type {
+	IDataObject,
+	IExecuteSingleFunctions,
+	IHttpRequestOptions,
+	INodeProperties,
+	PreSendAction,
+} from 'n8n-workflow';
 import { spaceGroupLocator, spaceIdLocator } from '../../shared/descriptions';
 import {
 	getManyFields,
+	idListToBody,
 	operationRouting,
 	outputFields,
 	parameterToBody,
@@ -39,6 +46,25 @@ const GROUP_ALL_FIELDS = [
 	'type',
 	'updated_at',
 ];
+
+/**
+ * preSend: the re-index route takes `indexes` as group ID → position (0 first);
+ * the node takes the group IDs in their new order.
+ */
+export const groupOrderToIndexes: PreSendAction = async function (
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const ids = String(this.getNodeParameter('groupIds', ''))
+		.split(',')
+		.map((id) => id.trim())
+		.filter((id) => id !== '');
+	const indexes: IDataObject = {};
+	ids.forEach((id, position) => {
+		indexes[id] = position;
+	});
+	return { ...requestOptions, body: { ...((requestOptions.body as IDataObject) ?? {}), indexes } };
+};
 
 const show = (operation: string[]) => ({ resource: ['spaceGroup'], operation });
 
@@ -98,6 +124,28 @@ export const spaceGroupOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Reorder',
+			value: 'reorder',
+			action: 'Reorder space groups',
+			description: 'Set the order of space groups in the sidebar',
+			routing: operationRouting({
+				method: 'PATCH',
+				path: '/spaces/space_groups/re-index',
+				preSend: [groupOrderToIndexes],
+			}),
+		},
+		{
+			name: 'Reorder Spaces',
+			value: 'reorderSpaces',
+			action: 'Reorder spaces in space group',
+			description: 'Set the order of spaces and courses within the sidebar',
+			routing: operationRouting({
+				method: 'PATCH',
+				path: '/spaces/space_groups/re-index-spaces',
+				preSend: [idListToBody('spaceIds', 'indexes')],
+			}),
+		},
+		{
 			name: 'Update',
 			value: 'update',
 			action: 'Update space group',
@@ -133,6 +181,27 @@ export const spaceGroupFields: INodeProperties[] = [
 		displayOptions: { show: show(['delete', 'moveSpace', 'update']) },
 	},
 	{ ...spaceIdLocator, displayOptions: { show: show(['moveSpace']) } },
+	{
+		displayName: 'Group IDs',
+		name: 'groupIds',
+		type: 'string',
+		default: '',
+		required: true,
+		placeholder: 'e.g. 3, 1, 2',
+		description: 'Comma-separated space group IDs in their new order, first at the top',
+		displayOptions: { show: show(['reorder']) },
+	},
+	{
+		displayName: 'Space IDs',
+		name: 'spaceIds',
+		type: 'string',
+		default: '',
+		required: true,
+		placeholder: 'e.g. 4, 1, 6',
+		description:
+			'Comma-separated space and course IDs in their new order, first at the top. Spaces left out keep their place.',
+		displayOptions: { show: show(['reorderSpaces']) },
+	},
 	{
 		displayName: 'Title',
 		name: 'title',
