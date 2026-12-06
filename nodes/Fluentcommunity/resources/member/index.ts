@@ -1,5 +1,17 @@
-import type { INodeProperties } from 'n8n-workflow';
+import type {
+	IDataObject,
+	IExecuteSingleFunctions,
+	IHttpRequestOptions,
+	INodeProperties,
+	PreSendAction,
+} from 'n8n-workflow';
 import {
+	COMMENT_ALL_FIELDS,
+	COMMENT_SIMPLE_FIELDS,
+	COURSE_ALL_FIELDS,
+	COURSE_SIMPLE_FIELDS,
+	SPACE_ALL_FIELDS,
+	SPACE_SIMPLE_FIELDS,
 	MEMBER_SIMPLE_FIELDS,
 	MEMBER_STATUS_OPTIONS,
 	SORT_DIRECTION_OPTIONS,
@@ -7,7 +19,26 @@ import {
 	userLocator,
 	MEMBER_ALL_FIELDS,
 } from '../../shared/descriptions';
-import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
+import {
+	addToBody,
+	getManyFields,
+	jsonToBody,
+	operationRouting,
+	outputFields,
+} from '../../shared/routing';
+
+/** preSend: the route wants the new password twice; the node asks for it once. */
+export const confirmNewPassword: PreSendAction = async function (
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const body = (requestOptions.body as IDataObject) ?? {};
+	const data = (body.data as IDataObject) ?? {};
+	return {
+		...requestOptions,
+		body: { ...body, data: { ...data, confirm_password: data.new_password } },
+	};
+};
 
 const show = (operation: string[]) => ({ resource: ['member'], operation });
 
@@ -19,6 +50,30 @@ export const memberOperations: INodeProperties = {
 	displayOptions: { show: { resource: ['member'] } },
 	options: [
 		{
+			name: 'Change Password',
+			value: 'changePassword',
+			action: 'Change member password',
+			description:
+				"Change the connected user's own WordPress password. Signs that user out of every other session.",
+			routing: operationRouting({
+				method: 'POST',
+				path: '/profile/{username}/change-password',
+				preSend: [confirmNewPassword],
+			}),
+		},
+		{
+			name: 'Deactivate',
+			value: 'deactivate',
+			action: 'Deactivate member',
+			description:
+				'Deactivate a community profile. Needs the privacy setting that lets members deactivate, or a site admin.',
+			routing: operationRouting({
+				method: 'PUT',
+				path: '/profile/{username}',
+				preSend: [addToBody({ data: { status: 'deactivated' } })],
+			}),
+		},
+		{
 			name: 'Get',
 			value: 'get',
 			action: 'Get member',
@@ -28,6 +83,38 @@ export const memberOperations: INodeProperties = {
 				path: '/profile/{username}',
 				rootProperty: 'profile',
 				simplifyFields: MEMBER_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Get Comments',
+			value: 'getComments',
+			action: 'Get member comments',
+			description: 'List the comments a member wrote, newest first',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/profile/{username}/comments',
+				rootProperty: 'comments.data',
+				simplifyFields: COMMENT_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Get Content Summary',
+			value: 'getContentSummary',
+			action: 'Get member content summary',
+			description:
+				"Count a member's posts, comments, messages and course progress, before purging it. Needs a site admin.",
+			routing: operationRouting({ method: 'GET', path: '/members/{userId}/content-summary' }),
+		},
+		{
+			name: 'Get Courses',
+			value: 'getCourses',
+			action: 'Get member courses',
+			description: 'List the courses a member is enrolled in',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/profile/{username}/courses',
+				rootProperty: 'courses',
+				simplifyFields: COURSE_SIMPLE_FIELDS,
 			}),
 		},
 		{
@@ -43,6 +130,62 @@ export const memberOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Get Memberships',
+			value: 'getMemberships',
+			action: 'Get member memberships',
+			description: 'Get the IDs of every space and course a member belongs to, as one list',
+			routing: operationRouting({ method: 'GET', path: '/profile/{username}/memberships' }),
+		},
+		{
+			name: 'Get Notification Preferences',
+			value: 'getNotificationPreferences',
+			action: 'Get member notification preferences',
+			description: "Get the connected user's email notification settings, overall and per space",
+			routing: operationRouting({
+				method: 'GET',
+				path: '/profile/{username}/notification-preferences',
+			}),
+		},
+		{
+			name: 'Get Spaces',
+			value: 'getSpaces',
+			action: 'Get member spaces',
+			description: 'List the spaces a member belongs to',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/profile/{username}/spaces',
+				rootProperty: 'spaces',
+				simplifyFields: SPACE_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Purge Content',
+			value: 'purgeContent',
+			action: 'Purge member content',
+			description:
+				"Block a member and permanently delete the chosen kinds of their content. Needs a site admin; can't be undone.",
+			routing: operationRouting({ method: 'POST', path: '/members/{userId}/purge-content' }),
+		},
+		{
+			name: 'Resend Email Confirmation',
+			value: 'reconfirmEmail',
+			action: 'Resend email confirmation',
+			description:
+				"Send the connected user a new link to confirm their email address. Needs FluentCRM, and only works on the user's own profile.",
+			routing: operationRouting({ method: 'POST', path: '/profile/{username}/reconfirm-email' }),
+		},
+		{
+			name: 'Save Moderation Note',
+			value: 'saveModerationNote',
+			action: 'Save member moderation note',
+			description: 'Save a private note about a member that only moderators see. Replaces the old note.',
+			routing: operationRouting({
+				method: 'POST',
+				path: '/members/{userId}/moderation-note',
+				rootProperty: 'moderation_note',
+			}),
+		},
+		{
 			name: 'Update',
 			value: 'update',
 			action: 'Update member',
@@ -54,13 +197,313 @@ export const memberOperations: INodeProperties = {
 				simplifyFields: MEMBER_SIMPLE_FIELDS,
 			}),
 		},
+		{
+			name: 'Update Images',
+			value: 'updateImages',
+			action: 'Update member images',
+			description:
+				"Set a member's profile photo or cover photo from images uploaded with 'Upload Image'",
+			routing: operationRouting({ method: 'PUT', path: '/profile/{username}' }),
+		},
+		{
+			name: 'Update Moderation',
+			value: 'updateModeration',
+			action: 'Update member moderation',
+			description:
+				'Mark a member verified, give them badges, or flag them so their posts need approval. Needs a site admin.',
+			routing: operationRouting({
+				method: 'POST',
+				path: '/members/{userId}/quick-actions',
+				rootProperty: 'member',
+				simplifyFields: MEMBER_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Update Notification Preferences',
+			value: 'updateNotificationPreferences',
+			action: 'Update member notification preferences',
+			description:
+				"Replace the connected user's email notification settings. Settings left out are turned off.",
+			routing: operationRouting({
+				method: 'POST',
+				path: '/profile/{username}/notification-preferences',
+				preSend: [jsonToBody('userGlobals', 'user_globals'), jsonToBody('spacePrefs', 'space_prefs')],
+			}),
+		},
+		{
+			name: 'Update Profile',
+			value: 'updateProfile',
+			action: 'Update member profile',
+			description:
+				"Replace a member's name, bio, website, headline and username. Fields left out are cleared.",
+			routing: operationRouting({
+				method: 'POST',
+				path: '/profile/{username}',
+				rootProperty: 'profile',
+				simplifyFields: MEMBER_SIMPLE_FIELDS,
+			}),
+		},
 	],
 	default: 'get',
 };
 
 export const memberFields: INodeProperties[] = [
-	{ ...memberLocator, displayOptions: { show: show(['get']) } },
-	{ ...userLocator, displayOptions: { show: show(['update']) } },
+	{
+		...memberLocator,
+		displayOptions: {
+			show: show([
+				'changePassword',
+				'deactivate',
+				'get',
+				'getComments',
+				'getCourses',
+				'getMemberships',
+				'getNotificationPreferences',
+				'getSpaces',
+				'reconfirmEmail',
+				'updateImages',
+				'updateNotificationPreferences',
+				'updateProfile',
+			]),
+		},
+	},
+	{
+		...userLocator,
+		displayOptions: {
+			show: show([
+				'getContentSummary',
+				'purgeContent',
+				'saveModerationNote',
+				'update',
+				'updateModeration',
+			]),
+		},
+	},
+	{
+		displayName: 'Current Password',
+		name: 'currentPassword',
+		type: 'string',
+		typeOptions: { password: true },
+		default: '',
+		required: true,
+		description: "The connected user's current password",
+		displayOptions: { show: show(['changePassword']) },
+		routing: { send: { type: 'body', property: 'data.current_password' } },
+	},
+	{
+		displayName: 'New Password',
+		name: 'newPassword',
+		type: 'string',
+		typeOptions: { password: true },
+		default: '',
+		required: true,
+		description: 'At least 8 characters, different from the current one',
+		displayOptions: { show: show(['changePassword']) },
+		routing: { send: { type: 'body', property: 'data.new_password' } },
+	},
+	{
+		displayName: 'Content Types',
+		name: 'types',
+		type: 'multiOptions',
+		options: [
+			{ name: 'Comments', value: 'comments' },
+			{ name: 'Course Progress', value: 'course_progress' },
+			{ name: 'Messages', value: 'messages' },
+			{ name: 'Posts', value: 'posts' },
+		],
+		default: [],
+		required: true,
+		description: 'The kinds of content to delete. The member is blocked either way.',
+		displayOptions: { show: show(['purgeContent']) },
+		routing: { send: { type: 'body', property: 'types' } },
+	},
+	{
+		displayName: 'Note',
+		name: 'note',
+		type: 'string',
+		typeOptions: { rows: 3 },
+		default: '',
+		placeholder: 'e.g. Warned about spam links on 3 Dec',
+		description: 'The note. Empty clears it.',
+		displayOptions: { show: show(['saveModerationNote']) },
+		routing: { send: { type: 'body', property: 'note' } },
+	},
+	{
+		displayName: 'First Name',
+		name: 'firstName',
+		type: 'string',
+		default: '',
+		required: true,
+		placeholder: 'e.g. Nathan',
+		displayOptions: { show: show(['updateProfile']) },
+		routing: { send: { type: 'body', property: 'data.first_name' } },
+	},
+	{
+		displayName: 'Profile Fields',
+		name: 'profileFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		description: 'FluentCommunity replaces the whole profile: a field left out is cleared',
+		displayOptions: { show: show(['updateProfile']) },
+		options: [
+			{
+				displayName: 'Bio',
+				name: 'shortDescription',
+				type: 'string',
+				typeOptions: { rows: 3 },
+				default: '',
+				description: 'The short description on the profile, in Markdown',
+				routing: { send: { type: 'body', property: 'data.short_description' } },
+			},
+			{
+				displayName: 'Email',
+				name: 'email',
+				type: 'string',
+				placeholder: 'e.g. nathan@example.com',
+				default: '',
+				description: 'Changes the WordPress email. Only some admins can change it.',
+				routing: { send: { type: 'body', property: 'data.email' } },
+			},
+			{
+				displayName: 'Headline',
+				name: 'headline',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. Community manager at Acme',
+				routing: { send: { type: 'body', property: 'data.headline' } },
+			},
+			{
+				displayName: 'Last Name',
+				name: 'lastName',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. Jones',
+				routing: { send: { type: 'body', property: 'data.last_name' } },
+			},
+			{
+				displayName: 'Social Links (JSON)',
+				name: 'socialLinks',
+				type: 'json',
+				default: '{}',
+				description: "Profile links by provider key, e.g. {\"twitter\": \"nathan\"}. The keys come from the community's profile link settings.",
+				routing: {
+					send: {
+						type: 'body',
+						property: 'data.social_links',
+						value: '={{ typeof $value === "string" ? JSON.parse($value || "{}") : $value }}',
+					},
+				},
+			},
+			{
+				displayName: 'Username',
+				name: 'username',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. nathan_j',
+				description: 'The community username: Latin letters, numbers, _ and -, at least 3 characters',
+				routing: { send: { type: 'body', property: 'data.username' } },
+			},
+			{
+				displayName: 'Website',
+				name: 'website',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. https://example.com',
+				routing: { send: { type: 'body', property: 'data.website' } },
+			},
+		],
+	},
+	{
+		displayName: 'Images',
+		name: 'images',
+		type: 'collection',
+		placeholder: 'Add Image',
+		default: {},
+		displayOptions: { show: show(['updateImages']) },
+		options: [
+			{
+				displayName: 'Cover Photo URL',
+				name: 'coverPhoto',
+				type: 'string',
+				default: '',
+				description: "The address 'Upload Image' returned. Empty removes the cover photo.",
+				routing: { send: { type: 'body', property: 'data.cover_photo' } },
+			},
+			{
+				displayName: 'Profile Photo URL',
+				name: 'avatar',
+				type: 'string',
+				default: '',
+				description: "The address 'Upload Image' returned. Empty removes the profile photo.",
+				routing: { send: { type: 'body', property: 'data.avatar' } },
+			},
+		],
+	},
+	{
+		displayName: 'Moderation',
+		name: 'moderation',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: { show: show(['updateModeration']) },
+		options: [
+			{
+				displayName: 'Badge Slugs',
+				name: 'badgeSlugs',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. top-contributor',
+				description:
+					'Comma-separated badge slugs; replaces the current badges. Needs the badges feature turned on.',
+				routing: {
+					send: {
+						type: 'body',
+						property: 'badge_slugs',
+						value: "={{ String($value).split(',').map(slug => slug.trim()).filter(slug => slug) }}",
+					},
+				},
+			},
+			{
+				displayName: 'Flagged',
+				name: 'isFlagged',
+				type: 'boolean',
+				default: false,
+				description:
+					'Whether new posts and comments by the member need approval. Requires FluentCommunity Pro.',
+				routing: { send: { type: 'body', property: 'is_flagged', value: '={{ $value ? "yes" : "no" }}' } },
+			},
+			{
+				displayName: 'Verified',
+				name: 'isVerified',
+				type: 'boolean',
+				default: true,
+				description: 'Whether to show the verified mark on the profile',
+				routing: { send: { type: 'body', property: 'is_verified', value: '={{ $value ? 1 : 0 }}' } },
+			},
+		],
+	},
+	{
+		displayName: 'Overall Settings (JSON)',
+		name: 'userGlobals',
+		type: 'json',
+		default: '{\n  "digest_mail": "yes",\n  "mention_mail": "yes",\n  "reply_my_com_mail": "yes",\n  "com_my_post_mail": "yes"\n}',
+		required: true,
+		description:
+			"Each email setting as 'yes' or 'no', in the keys 'Get Notification Preferences' returns under user_globals. 'message_email_frequency' takes hourly, daily, weekly or disabled.",
+		displayOptions: { show: show(['updateNotificationPreferences']) },
+	},
+	{
+		displayName: 'Space Settings (JSON)',
+		name: 'spacePrefs',
+		type: 'json',
+		default: '{}',
+		description:
+			"New-post emails per space ID: 'all_member_posts' or 'admin_only_posts'. Spaces left out get none. E.g. {\"3\": \"all_member_posts\"}.",
+		displayOptions: { show: show(['updateNotificationPreferences']) },
+	},
+	...getManyFields(show(['getComments'])),
+	...getManyFields(show(['getCourses', 'getSpaces']), { paginated: false }),
 	{
 		displayName: 'Status',
 		name: 'status',
@@ -135,5 +578,12 @@ export const memberFields: INodeProperties[] = [
 			},
 		],
 	},
-	...outputFields(show(['get', 'getAll', 'update']), 'user_id', MEMBER_ALL_FIELDS),
+	...outputFields(
+		show(['get', 'getAll', 'update', 'updateModeration', 'updateProfile']),
+		'user_id',
+		MEMBER_ALL_FIELDS,
+	),
+	...outputFields(show(['getComments']), 'id', COMMENT_ALL_FIELDS),
+	...outputFields(show(['getCourses']), 'id', COURSE_ALL_FIELDS),
+	...outputFields(show(['getSpaces']), 'id', SPACE_ALL_FIELDS),
 ];
