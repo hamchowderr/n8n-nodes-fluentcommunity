@@ -565,61 +565,208 @@ A New Comment event needs a route that lists comments across the community; ther
 13. **`GET /feeds` excludes posts in spaces the caller isn't a member of**, and posts by blocked or deactivated members. The credential's user should be a community admin for the trigger and Get Many to see everything.
 14. **Guests get data too.** Many `GET` routes answer without a login, so a lost `Authorization` header looks like a permissions gap, not a 401 (§1.3).
 
-## 6. Resource → operation map (first version)
+## 6. Resource → operation map
+
+Generated from the node description for 0.3.0 (2026-12-06). It covers 191 of the 197 free routes in `fluentcommunity-routes.json`. The six left out need Pro in practice: the invitation routes (the free plugin never registers `InvitationModule`) and `POST /admin/storage-settings` (refuses without Pro). Path tokens are node parameters.
 
 | Resource | Operation | Route |
 |---|---|---|
-| Space | Create | `POST /spaces` |
-| | Delete | `DELETE /spaces/{slug}` |
-| | Get | `GET /spaces/{slug}/by-slug` |
-| | Get Many | `GET /spaces/all-spaces` |
-| | Update | `PUT /spaces/{slug}/by-slug`, then Get |
-| Member | Get | `GET /profile/{username}` |
-| | Get Many | `GET /members` |
-| | Update | `PATCH /members/{user_id}` (status) |
-| Space Member | Add | `POST /spaces/{slug}/members` |
-| | Get Many | `GET /spaces/{slug}/members` |
-| | Remove | `POST /spaces/{slug}/members/remove` |
-| Post | Create | `POST /feeds` |
-| | Delete | `DELETE /feeds/{id}` |
-| | Get | `GET /feeds/{id}/by-id` |
-| | Get Many | `GET /feeds` |
-| | Update | `POST /feeds/{id}` |
-| Comment | Create | `POST /feeds/{post}/comments` |
-| | Delete | `DELETE /feeds/{post}/comments/{id}` |
-| | Get | `GET /comments/{id}` |
-| | Get Many | `GET /feeds/{post}/comments` |
-| | Update | `POST /feeds/{post}/comments/{id}` |
-| Course | Get | `GET /admin/courses/{id}` |
-| | Get Many | `GET /admin/courses` |
-| Course Student | Add | `POST /admin/courses/{id}/students` |
-| | Get Many | `GET /admin/courses/{id}/students` |
-| | Remove | `DELETE /admin/courses/{id}/students/{user_id}` |
-| | Reset Progress | `DELETE /admin/courses/{id}/students/{user_id}/progress` |
-| Course Section | Create | `POST /admin/courses/{id}/sections` |
-| | Delete | `DELETE /admin/courses/{id}/sections/{section_id}` |
-| | Get | `GET /admin/courses/{id}/sections/{section_id}` |
-| | Get Many | `GET /admin/courses/{id}/sections` |
-| | Update | `PATCH /admin/courses/{id}/sections/{section_id}` |
-| Course Lesson | Create | `POST /admin/courses/{id}/lessons` |
-| | Delete | `DELETE /admin/courses/{id}/lessons/{lesson_id}` |
-| | Get | `GET /admin/courses/{id}/lessons/{lesson_id}` |
-| | Get Many | `GET /admin/courses/{id}/lessons` |
-| | Update | `PATCH /admin/courses/{id}/lessons/{lesson_id}` |
-| Space Group | Create | `POST /spaces/space_groups` |
-| | Delete | `DELETE /spaces/space_groups/{id}` |
-| | Get Many | `GET /spaces/space_groups` |
-| | Move Space | `PATCH /spaces/space_groups/move-space` |
-| | Update | `PUT /spaces/space_groups/{id}` |
-| Post (reactions) | Add / Remove Reaction | `POST /feeds/{id}/react` (`react_type`, `remove`) |
-| | Get Reactions | `GET /feeds/{id}/reactions` |
-| Comment (reactions) | Add / Remove Reaction | `POST /feeds/{post}/comments/{id}/reactions` (`state`) |
-| | Get Reactions | `GET /comments/{id}/reactions` |
+| Activity | Get Many | `GET /activities` |
+| Comment | Add Reaction | `POST /feeds/{postId}/comments/{commentId}/reactions` |
+|  | Create | `POST /feeds/{postId}/comments` |
+|  | Delete | `DELETE /feeds/{postId}/comments/{commentId}` |
+|  | Get | `GET /comments/{commentId}` |
+|  | Get Many | `GET /feeds/{postId}/comments` |
+|  | Get Reactions | `GET /comments/{commentId}/reactions` |
+|  | Remove Reaction | `POST /feeds/{postId}/comments/{commentId}/reactions` |
+|  | Update | `POST /feeds/{postId}/comments/{commentId}` |
+|  | Update Settings | `PATCH /feeds/{postId}/comments/{commentId}` |
+| Community | Get App Variables | `GET /options/app-vars` |
+|  | Get Feed Links | `GET /feeds/links` |
+|  | Get Menu Items | `GET /options/menu-items` |
+|  | Get Sidebar Menu HTML | `GET /options/sidebar-menu-html` |
+|  | Get Welcome Banner | `GET /feeds/welcome-banner` |
+|  | Search | `GET /search` |
+|  | Update Feed Links | `POST /feeds/links` |
+| Course | Create | `POST /admin/courses` |
+|  | Delete | `DELETE /admin/courses/{courseId}` |
+|  | Duplicate | `POST /admin/courses/{courseId}/duplicate` |
+|  | Enroll | `POST /courses/{courseId}/enroll` |
+|  | Get | `GET /admin/courses/{courseId}` |
+|  | Get Catalog | `GET /courses` |
+|  | Get Comments | `GET /admin/courses/{courseId}/comments` |
+|  | Get Instructor Candidates | `GET /admin/courses/{courseId}/instructors/search` |
+|  | Get Many | `GET /admin/courses` |
+|  | Get Meta Settings | `GET /admin/courses/{courseId}/meta-settings` |
+|  | Get Published | `GET /courses/all-courses` |
+|  | Get Student View | `GET /courses/{courseId}` |
+|  | Get by Slug | `GET /courses/{courseSlug}/by-slug` |
+|  | Reset My Progress | `DELETE /courses/{courseId}/progress` |
+|  | Update | `PUT /admin/courses/{courseId}` |
+|  | Update Links | `POST /admin/courses/{courseId}/links` |
+| Course Lesson | Complete | `PUT /courses/{courseId}/lessons/{lessonId}/completion` |
+|  | Create | `POST /admin/courses/{courseId}/lessons` |
+|  | Delete | `DELETE /admin/courses/{courseId}/lessons/{lessonId}` |
+|  | Duplicate | `POST /admin/courses/{courseId}/lessons/{lessonId}/duplicate` |
+|  | Get | `GET /admin/courses/{courseId}/lessons/{lessonId}` |
+|  | Get Many | `GET /admin/courses/{courseId}/lessons` |
+|  | Get by Slug | `GET /courses/{courseSlug}/lessons/{lessonSlug}/by-slug` |
+|  | Mark Video Watched | `POST /courses/{courseId}/lessons/{lessonId}/video-watched` |
+|  | Move | `PUT /admin/courses/{courseId}/move-lesson` |
+|  | Replace | `PUT /admin/courses/{courseId}/lessons/{lessonId}` |
+|  | Update | `PATCH /admin/courses/{courseId}/lessons/{lessonId}` |
+| Course Section | Copy to Course | `PUT /admin/courses/{courseId}/copy-section` |
+|  | Create | `POST /admin/courses/{courseId}/sections` |
+|  | Delete | `DELETE /admin/courses/{courseId}/sections/{sectionId}` |
+|  | Get | `GET /admin/courses/{courseId}/sections/{sectionId}` |
+|  | Get Many | `GET /admin/courses/{courseId}/sections` |
+|  | Reorder | `PATCH /admin/courses/{courseId}/sections/indexes` |
+|  | Reorder Lessons | `PATCH /admin/courses/{courseId}/sections/{sectionId}/indexes` |
+|  | Replace | `PUT /admin/courses/{courseId}/sections/{sectionId}` |
+|  | Update | `PATCH /admin/courses/{courseId}/sections/{sectionId}` |
+| Course Student | Add | `POST /admin/courses/{courseId}/students` |
+|  | Get Many | `GET /admin/courses/{courseId}/students` |
+|  | Get Non-Students | `GET /admin/courses/{courseId}/users/search` |
+|  | Remove | `DELETE /admin/courses/{courseId}/students/{userId}` |
+|  | Reset Progress | `DELETE /admin/courses/{courseId}/students/{userId}/progress` |
+|  | Schedule | `POST /admin/courses/{courseId}/students/schedule` |
+| Insight | Export Card | `GET /insights/cards/{card}/export` |
+|  | Get Card | `GET /insights/cards/{card}` |
+|  | Get Page | `GET /insights/pages/{page}` |
+|  | Get Pages | `GET /insights/pages` |
+| Media | Get Player | `GET /fluent-player/video-content/{mediaId}` |
+|  | Render Player | `POST /fluent-player/video-content/{mediaId}` |
+|  | Update Audio | `POST /fluent-player/audio-media/{mediaId}` |
+|  | Upload | `POST /fluent-player/video-upload` |
+| Member | Change Password | `POST /profile/{username}/change-password` |
+|  | Deactivate | `PUT /profile/{username}` |
+|  | Get | `GET /profile/{username}` |
+|  | Get Comments | `GET /profile/{username}/comments` |
+|  | Get Content Summary | `GET /members/{userId}/content-summary` |
+|  | Get Courses | `GET /profile/{username}/courses` |
+|  | Get Many | `GET /members` |
+|  | Get Memberships | `GET /profile/{username}/memberships` |
+|  | Get Notification Preferences | `GET /profile/{username}/notification-preferences` |
+|  | Get Spaces | `GET /profile/{username}/spaces` |
+|  | Purge Content | `POST /members/{userId}/purge-content` |
+|  | Resend Email Confirmation | `POST /profile/{username}/reconfirm-email` |
+|  | Save Moderation Note | `POST /members/{userId}/moderation-note` |
+|  | Update | `PATCH /members/{userId}` |
+|  | Update Images | `PUT /profile/{username}` |
+|  | Update Moderation | `POST /members/{userId}/quick-actions` |
+|  | Update Notification Preferences | `POST /profile/{username}/notification-preferences` |
+|  | Update Profile | `POST /profile/{username}` |
+| Migration | Get BuddyPress Config | `GET /migrations/buddypress/config` |
+|  | Get BuddyPress Status | `GET /migrations/buddypress/status` |
+|  | Get LearnDash Courses | `GET /migrations/learndash/courses` |
+|  | Get Many | `GET /migrations` |
+|  | Migrate LearnDash Course | `POST /migrations/learndash/courses/{learndashCourseId}/structure` |
+|  | Migrate LearnDash Students | `POST /migrations/learndash/courses/{learndashCourseId}/students` |
+|  | Start BuddyPress Migration | `POST /migrations/buddypress/start` |
 | Notification | Get Many | `GET /notifications` |
-| | Mark as Read | `POST /notifications/mark-read/{id}/single` |
-| | Mark All as Read | `POST /notifications/mark-all-read` |
+|  | Get Unread | `GET /notifications/unread` |
+|  | Mark All as Read | `POST /notifications/mark-all-read` |
+|  | Mark Post Notifications as Read | `POST /notifications/mark-read/{postId}/by-feed-id` |
+|  | Mark Thread as Read | `POST /notifications/mark-read/{notificationId}` |
+|  | Mark as Read | `POST /notifications/mark-read/{notificationId}/single` |
+| Post | Add Reaction | `POST /feeds/{postId}/react` |
+|  | Add or Remove Reaction | `POST /feeds/{postId}/reactions/toggle` |
+|  | Create | `POST /feeds` |
+|  | Delete | `DELETE /feeds/{postId}` |
+|  | Get | `GET /feeds/{postId}/by-id` |
+|  | Get Bookmarks | `GET /feeds/bookmarks` |
+|  | Get Changes | `GET /feeds/ticker-updates` |
+|  | Get Link Preview | `GET /feeds/oembed` |
+|  | Get Live Updates | `GET /feeds/ticker` |
+|  | Get Many | `GET /feeds` |
+|  | Get Many by ID | `POST /feeds/batch` |
+|  | Get Poll Voters | `GET /feeds/{postId}/apps/survey-voters/{optionSlug}` |
+|  | Get Reactions | `GET /feeds/{postId}/reactions` |
+|  | Get by Slug | `GET /feeds/{postSlug}/by-slug` |
+|  | Remove Link Preview | `DELETE /feeds/{postId}/media-preview` |
+|  | Remove Reaction | `POST /feeds/{postId}/react` |
+|  | Render Markdown | `POST /feeds/markdown-preview` |
+|  | Update | `POST /feeds/{postId}` |
+|  | Update Settings | `PATCH /feeds/{postId}` |
+|  | Upload Image | `POST /feeds/media-upload` |
+|  | Vote in Poll | `POST /feeds/{postId}/apps/survey-vote` |
+| Setting | Change Portal Slug | `POST /admin/on-boardings/change-slug` |
+|  | Enable MCP Hub | `POST /settings/mcp/enable-hub` |
+|  | Get Auth | `GET /admin/auth-settings` |
+|  | Get CRM Tagging | `GET /settings/crm-tagging-config` |
+|  | Get Colors | `GET /settings/color-config` |
+|  | Get Customization | `GET /settings/customization-settings` |
+|  | Get Email | `GET /admin/email-settings` |
+|  | Get Features | `GET /settings/features` |
+|  | Get FluentEvent | `GET /settings/fluent-event-settings` |
+|  | Get FluentPlayer | `GET /settings/fluent-player-settings` |
+|  | Get General | `GET /admin/general` |
+|  | Get Getting Started | `GET /settings/getting-started` |
+|  | Get MCP | `GET /settings/mcp` |
+|  | Get Menu | `GET /settings/menu-settings` |
+|  | Get Onboarding | `GET /admin/on-boardings` |
+|  | Get Order | `GET /settings/reorder` |
+|  | Get Privacy | `GET /settings/privacy-settings` |
+|  | Get Profile Link Providers | `GET /admin/profile-link-providers` |
+|  | Get Push Notifications | `GET /admin/push-settings` |
+|  | Get Welcome Banner | `GET /admin/welcome-banner` |
+|  | Install Add-On | `POST /settings/install_plugin` |
+|  | Install MCP Adapter | `POST /settings/mcp/install-adapter` |
+|  | Remove Site Icon | `DELETE /admin/site-icon` |
+|  | Update Customization | `POST /settings/customization-settings` |
+|  | Update Email | `POST /admin/email-settings` |
+|  | Update Features | `POST /settings/features` |
+|  | Update FluentEvent | `POST /settings/fluent-event-settings` |
+|  | Update FluentPlayer | `POST /settings/fluent-player-settings` |
+|  | Update General | `POST /admin/general` |
+|  | Update Getting Started | `POST /settings/getting-started` |
+|  | Update MCP | `POST /settings/mcp` |
+|  | Update Menu | `POST /settings/menu-settings` |
+|  | Update Onboarding | `POST /admin/on-boardings` |
+|  | Update Order | `POST /settings/reorder` |
+|  | Update Privacy | `POST /settings/privacy-settings` |
+|  | Update Profile Link Providers | `POST /admin/profile-link-providers` |
+|  | Update Push Notifications | `POST /admin/push-settings` |
+|  | Update Welcome Banner | `POST /admin/welcome-banner` |
+|  | Upload Site Icon | `POST /admin/site-icon` |
+| Space | Add Paywall | `POST /cart/spaces/{spaceId}/paywalls` |
+|  | Create | `POST /spaces` |
+|  | Create Paywall Product | `POST /cart/products/create` |
+|  | Delete | `DELETE /spaces/{spaceSlug}` |
+|  | Delete by ID | `DELETE /spaces/{spaceId}/by-id` |
+|  | Discover | `GET /spaces/discover` |
+|  | Get | `GET /spaces/{spaceSlug}/by-slug` |
+|  | Get Email Preferences | `GET /spaces/{spaceSlug}/email-pref` |
+|  | Get Joined | `GET /spaces` |
+|  | Get Lock Screen | `GET /spaces/{spaceSlug}/lockscreens` |
+|  | Get Many | `GET /spaces/all-spaces` |
+|  | Get Many With Courses | `GET /admin/all_space_courses` |
+|  | Get Menu | `GET /spaces/{spaceSlug}/primary-menu` |
+|  | Get Meta Settings | `GET /spaces/{spaceSlug}/meta-settings` |
+|  | Get Paywalls | `GET /cart/spaces/{spaceId}/paywalls` |
+|  | Join | `POST /spaces/{spaceSlug}/join` |
+|  | Leave | `POST /spaces/{spaceSlug}/leave` |
+|  | Mark as Seen | `POST /spaces/{spaceSlug}/mark-seen` |
+|  | Remove Paywall | `DELETE /cart/spaces/{spaceId}/paywalls` |
+|  | Search Paywall Products | `GET /cart/products/search` |
+|  | Update | `PUT /spaces/{spaceSlug}/by-slug` |
+|  | Update Email Preferences | `POST /spaces/{spaceSlug}/email-pref` |
+|  | Update Links | `POST /spaces/{spaceSlug}/links` |
+|  | Update Menu | `POST /spaces/{spaceSlug}/primary-menu` |
+|  | Update by ID | `PUT /spaces/{spaceId}/by-id` |
+| Space Group | Create | `POST /spaces/space_groups` |
+|  | Delete | `DELETE /spaces/space_groups/{groupId}` |
+|  | Get Many | `GET /spaces/space_groups` |
+|  | Move Space | `PATCH /spaces/space_groups/move-space` |
+|  | Reorder | `PATCH /spaces/space_groups/re-index` |
+|  | Reorder Spaces | `PATCH /spaces/space_groups/re-index-spaces` |
+|  | Update | `PUT /spaces/space_groups/{groupId}` |
+| Space Member | Add | `POST /spaces/{spaceSlug}/members` |
+|  | Get Many | `GET /spaces/{spaceSlug}/members` |
+|  | Get Non-Members | `GET /spaces/users/search` |
+|  | Remove | `POST /spaces/{spaceSlug}/members/remove` |
 
-Added in 0.2.0 (2026-12-05): space groups, reactions, notifications, course sections and lessons, student progress reset. Invitations need Pro in practice (§5 rules file). Later: the Pro modules (invitations, moderation, scheduled posts, documents, leaderboard, course reviews, bulk member import).
+Later: the Pro modules (invitations, moderation, scheduled posts, documents, leaderboard, course reviews, bulk member import, cloud storage).
 
 ## 7. Prior art
 

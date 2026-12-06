@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 (2026-12-06)
+
+The node now covers the whole free FluentCommunity REST API: 194 operations for 191 of its 197 free routes. The other six need Pro in practice (invitations, cloud storage settings).
+
+- Post: polls (create, vote, voters), images (upload, attach by URL), bookmarks, get by slug, get many by ID, changes and live updates, link previews, Markdown preview, pin and comment settings, and Add or Remove Reaction.
+- Comment: Update Settings (pin).
+- Space: join, leave, discover, joined spaces, by-ID get/update/delete, menus, links, lock screen, meta settings, email preferences, mark as seen, spaces with courses, and FluentCart paywalls (list, add, remove, search and create products). Space Group: reorder groups and spaces. Space Member: Get Non-Members.
+- Member: profile, images, password, notification preferences, moderation (badges, flags, verification, notes), comments, courses, spaces, memberships, content summary, purge content, deactivate, resend email confirmation.
+- Notification: Get Unread, Mark Post Notifications as Read, Mark Thread as Read. New Activity resource and Community resource (search, app variables, menus, feed links, welcome banner).
+- Course: catalog, published list, by slug, student view, enroll, reset own progress, duplicate, comments, instructor candidates, meta settings, links. Course Section: copy, reorder, replace, reorder lessons. Course Lesson: complete, duplicate, by slug, video watched, move, replace. Course Student: Schedule, Get Non-Students.
+- New Setting resource: every free admin and settings screen (general, email, push, welcome banner, onboarding, features, menu, order, customization, privacy, colors, CRM tagging, getting started, FluentPlayer, FluentEvent, MCP, add-ons, site icon, portal slug).
+- New Insight resource: pages, cards and CSV export. New Media resource (FluentPlayer) and Migration resource (BuddyPress, LearnDash).
+
 ## 0.2.0 (2026-12-05)
 
 - Space Group resource: Create, Delete, Get Many, Update, and Move Space (list a space or course under another group).
