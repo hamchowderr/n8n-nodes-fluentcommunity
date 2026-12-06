@@ -33,7 +33,7 @@
 
 Two nodes and one credential:
 
-- **FluentCommunity** works with spaces, space groups, members, posts, comments, reactions, notifications, courses with their sections and lessons, and course students. It does what the WordPress user behind the credential can do in the community.
+- **FluentCommunity** covers the whole free FluentCommunity REST API: spaces and space groups, members and profiles, posts, polls, comments and reactions, notifications and activity, courses with their sections, lessons and students, community settings, Insights reports, FluentCart paywalls, FluentPlayer media and BuddyPress or LearnDash migrations. It does what the WordPress user behind the credential can do in the community.
 - **FluentCommunity Trigger** watches for new members, new posts and new space members, and starts your workflow once for each one.
 
 Typical workflows:
@@ -107,7 +107,7 @@ Welcome @{{ $json.username }}! Tell us what you're building. 👋
 
 ## 🎯 Why this node?
 
-- **🧩 Covers the free plugin.** Every operation except post topics works on free FluentCommunity. Topics need FluentCommunity Pro, and the node says so on the field.
+- **🧩 Covers the free plugin, end to end.** 194 operations cover 191 of the free plugin's 197 REST routes. The other six (invitations and cloud storage settings) only work with FluentCommunity Pro. Post topics and unlisting posts need Pro too, and the node says so on the field.
 - **🔎 Pick, don't paste IDs.** Spaces, space groups, members, posts, comments, courses, sections and lessons come from searchable lists. You can also enter a slug, username, ID or the page address you copied from the portal.
 - **📐 Follows the API as documented.** Each operation sends exactly what FluentCommunity's REST API documents. There are no hidden extra requests, and nothing is worked around. Where the API replaces a whole record on update, the node says so on the field.
 - **⏱️ A trigger that doesn't replay history.** The first check after you activate a workflow only records where to start. Old members and posts never fire it, even when several were created in the same second.
@@ -152,17 +152,25 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
 | Resource | Operations |
 |---|---|
-| Comment | Add Reaction, Create (or reply), Delete, Get, Get Many, Get Reactions, Remove Reaction, Update |
-| Course | Create, Delete, Get, Get Many, Update |
-| Course Lesson | Create, Delete, Get, Get Many, Update |
-| Course Section | Create, Delete, Get, Get Many, Update |
-| Course Student | Add, Get Many, Remove, Reset Progress |
-| Member | Get, Get Many, Update (approve, block or reactivate) |
-| Notification | Get Many, Mark All as Read, Mark as Read |
-| Post | Add Reaction (like or bookmark), Create, Delete, Get, Get Many, Get Reactions, Remove Reaction, Update |
-| Space | Create, Delete, Get, Get Many, Update |
-| Space Group | Create, Delete, Get Many, Move Space, Update |
-| Space Member | Add (also approves a join request or changes a role), Get Many, Remove |
+| Activity | Get Many |
+| Comment | Add Reaction, Create, Delete, Get, Get Many, Get Reactions, Remove Reaction, Update, Update Settings |
+| Community | Get App Variables, Get Feed Links, Get Menu Items, Get Sidebar Menu HTML, Get Welcome Banner, Search, Update Feed Links |
+| Course | Create, Delete, Duplicate, Enroll, Get, Get Catalog, Get Comments, Get Instructor Candidates, Get Many, Get Meta Settings, Get Published, Get Student View, Get by Slug, Reset My Progress, Update, Update Links |
+| Course Lesson | Complete, Create, Delete, Duplicate, Get, Get Many, Get by Slug, Mark Video Watched, Move, Replace, Update |
+| Course Section | Copy to Course, Create, Delete, Get, Get Many, Reorder, Reorder Lessons, Replace, Update |
+| Course Student | Add, Get Many, Get Non-Students, Remove, Reset Progress, Schedule |
+| Insight | Export Card, Get Card, Get Page, Get Pages |
+| Media | Get Player, Render Player, Update Audio, Upload |
+| Member | Change Password, Deactivate, Get, Get Comments, Get Content Summary, Get Courses, Get Many, Get Memberships, Get Notification Preferences, Get Spaces, Purge Content, Resend Email Confirmation, Save Moderation Note, Update, Update Images, Update Moderation, Update Notification Preferences, Update Profile |
+| Migration | Get BuddyPress Config, Get BuddyPress Status, Get LearnDash Courses, Get Many, Migrate LearnDash Course, Migrate LearnDash Students, Start BuddyPress Migration |
+| Notification | Get Many, Get Unread, Mark All as Read, Mark Post Notifications as Read, Mark Thread as Read, Mark as Read |
+| Post | Add Reaction, Add or Remove Reaction, Create, Delete, Get, Get Bookmarks, Get Changes, Get Link Preview, Get Live Updates, Get Many, Get Many by ID, Get Poll Voters, Get Reactions, Get by Slug, Remove Link Preview, Remove Reaction, Render Markdown, Update, Update Settings, Upload Image, Vote in Poll |
+| Setting | Change Portal Slug, Enable MCP Hub, Get Auth, Get CRM Tagging, Get Colors, Get Customization, Get Email, Get Features, Get FluentEvent, Get FluentPlayer, Get General, Get Getting Started, Get MCP, Get Menu, Get Onboarding, Get Order, Get Privacy, Get Profile Link Providers, Get Push Notifications, Get Welcome Banner, Install Add-On, Install MCP Adapter, Remove Site Icon, Update Customization, Update Email, Update Features, Update FluentEvent, Update FluentPlayer, Update General, Update Getting Started, Update MCP, Update Menu, Update Onboarding, Update Order, Update Privacy, Update Profile Link Providers, Update Push Notifications, Update Welcome Banner, Upload Site Icon |
+| Space | Add Paywall, Create, Create Paywall Product, Delete, Delete by ID, Discover, Get, Get Email Preferences, Get Joined, Get Lock Screen, Get Many, Get Many With Courses, Get Menu, Get Meta Settings, Get Paywalls, Join, Leave, Mark as Seen, Remove Paywall, Search Paywall Products, Update, Update Email Preferences, Update Links, Update Menu, Update by ID |
+| Space Group | Create, Delete, Get Many, Move Space, Reorder, Reorder Spaces, Update |
+| Space Member | Add, Get Many, Get Non-Members, Remove |
+
+Some operations need another plugin and say so in their description: paywalls need FluentCart, media needs FluentPlayer, and migrations need BuddyPress, BuddyBoss or LearnDash to be active. Settings and Insights need a community admin.
 
 Spaces, space groups, members, posts, comments, courses, sections and lessons can be picked from a searchable list or entered by slug, username or ID. Spaces and members can also be entered by their page address. Get, Get Many, Create and Update return a simplified record (10 or fewer fields) by default. Set **Output** to **Raw** for the full record, or to **Selected Fields** to choose exactly which fields come back. The ID is always included.
 
@@ -226,7 +234,8 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 
 ## ❓ FAQ
 
-- **Do I need FluentCommunity Pro?** No. Everything works on the free plugin except post topics, which are a Pro feature.
+- **Do I need FluentCommunity Pro?** No. Everything works on the free plugin except post topics, unlisting posts and profile link choices, which are Pro features.
+- **Why does Update Onboarding have its own fields?** Saving the onboarding form back as it comes from Get Onboarding would install FluentCRM, FluentSMTP and FluentCart and sign the admin up to FluentCommunity's newsletter, because those boxes come pre-ticked. In the node they're off unless you switch them on.
 - **Do I need to install anything on WordPress?** No. The node uses the REST API that FluentCommunity already ships and a standard WordPress application password.
 - **Why can't I see some posts?** The node sees what the credential's user sees. Use a community admin to see posts in every space.
 - **Why does the trigger do nothing on its first run?** On purpose. The first poll after activation records where to start, so it doesn't fire for every member or post you already have. Use **Fetch Test Event** in the editor to get a sample record.
@@ -238,7 +247,7 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 
 ## 🧭 Roadmap
 
-- Pro operations (invitations, topics, leaderboards and more) once they can be tested against a Pro site.
+- Pro operations (invitations, topics, cloud storage, leaderboards and more) once they can be tested against a Pro site.
 
 ---
 
