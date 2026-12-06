@@ -1,7 +1,13 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { COURSE_SIMPLE_FIELDS, courseLocator, COURSE_ALL_FIELDS } from '../../shared/descriptions';
+import {
+	COMMENT_SIMPLE_FIELDS,
+	COURSE_SIMPLE_FIELDS,
+	courseLocator,
+	COURSE_ALL_FIELDS,
+} from '../../shared/descriptions';
 import {
 	getManyFields,
+	jsonToBody,
 	operationRouting,
 	outputFields,
 } from '../../shared/routing';
@@ -39,6 +45,25 @@ export const courseOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Duplicate',
+			value: 'duplicate',
+			action: 'Duplicate course',
+			description: 'Copy a course with its sections and lessons, as a new draft course',
+			routing: operationRouting({
+				method: 'POST',
+				path: '/admin/courses/{courseId}/duplicate',
+				rootProperty: 'course',
+				simplifyFields: COURSE_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Enroll',
+			value: 'enroll',
+			action: 'Enroll in course',
+			description: 'Enroll the connected user in a published course they may join',
+			routing: operationRouting({ method: 'POST', path: '/courses/{courseId}/enroll' }),
+		},
+		{
 			name: 'Get',
 			value: 'get',
 			action: 'Get course',
@@ -48,6 +73,41 @@ export const courseOperations: INodeProperties = {
 				path: '/admin/courses/{courseId}',
 				rootProperty: 'course',
 				simplifyFields: COURSE_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Get Catalog',
+			value: 'getCatalog',
+			action: 'Get course catalog',
+			description: 'List the published courses the connected user can see, as on the Courses page',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/courses',
+				rootProperty: 'courses.data',
+				simplifyFields: COURSE_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Get Comments',
+			value: 'getComments',
+			action: 'Get course comments',
+			description: "List the comments on a course's lessons, newest first. Needs course admin rights.",
+			routing: operationRouting({
+				method: 'GET',
+				path: '/admin/courses/{courseId}/comments',
+				rootProperty: 'comments.data',
+				simplifyFields: COMMENT_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Get Instructor Candidates',
+			value: 'getInstructorCandidates',
+			action: 'Get course instructor candidates',
+			description: 'Search the users who could be made instructors of a course',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/admin/courses/{courseId}/instructors/search',
+				rootProperty: 'instructors',
 			}),
 		},
 		{
@@ -63,6 +123,52 @@ export const courseOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Get Meta Settings',
+			value: 'getMetaSettings',
+			action: 'Get course meta settings',
+			description: "Get a course's extra settings that add-ons register, if any",
+			routing: operationRouting({
+				method: 'GET',
+				path: '/admin/courses/{courseId}/meta-settings',
+				rootProperty: 'meta_settings',
+			}),
+		},
+		{
+			name: 'Get Published',
+			value: 'getPublished',
+			action: 'Get published courses',
+			description:
+				'List every published course the connected user may see, each with its sections and their progress',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/courses/all-courses',
+				rootProperty: 'courses',
+			}),
+		},
+		{
+			name: 'Get Student View',
+			value: 'getStudentView',
+			action: 'Get course student view',
+			description:
+				"Retrieve a published course as the connected user sees it, with sections, lessons and their progress",
+			routing: operationRouting({ method: 'GET', path: '/courses/{courseId}' }),
+		},
+		{
+			name: 'Get by Slug',
+			value: 'getBySlug',
+			action: 'Get course by slug',
+			description:
+				'Retrieve a published course as a student sees it, with its sections and lessons, by the slug in its address',
+			routing: operationRouting({ method: 'GET', path: '/courses/{courseSlug}/by-slug' }),
+		},
+		{
+			name: 'Reset My Progress',
+			value: 'resetMyProgress',
+			action: 'Reset my course progress',
+			description: "Clear the connected user's own lesson completions in a course",
+			routing: operationRouting({ method: 'DELETE', path: '/courses/{courseId}/progress' }),
+		},
+		{
 			name: 'Update',
 			value: 'update',
 			action: 'Update course',
@@ -72,6 +178,18 @@ export const courseOperations: INodeProperties = {
 				path: '/admin/courses/{courseId}',
 				rootProperty: 'course',
 				simplifyFields: COURSE_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Update Links',
+			value: 'updateLinks',
+			action: 'Update course links',
+			description: "Replace the custom links shown in a course's sidebar",
+			routing: operationRouting({
+				method: 'POST',
+				path: '/admin/courses/{courseId}/links',
+				rootProperty: 'links',
+				preSend: [jsonToBody('links', 'links')],
 			}),
 		},
 	],
@@ -133,7 +251,83 @@ const groupField: INodeProperties = {
 };
 
 export const courseFields: INodeProperties[] = [
-	{ ...courseLocator, displayOptions: { show: show(['delete', 'get', 'update']) } },
+	{
+		...courseLocator,
+		displayOptions: {
+			show: show([
+				'delete',
+				'duplicate',
+				'enroll',
+				'get',
+				'getComments',
+				'getInstructorCandidates',
+				'getMetaSettings',
+				'getStudentView',
+				'resetMyProgress',
+				'update',
+				'updateLinks',
+			]),
+		},
+	},
+	{
+		displayName: 'Course Slug',
+		name: 'courseSlug',
+		type: 'string',
+		default: '',
+		required: true,
+		placeholder: 'e.g. getting-started',
+		description: "The slug in the course's address",
+		displayOptions: { show: show(['getBySlug']) },
+	},
+	{
+		displayName: 'Search',
+		name: 'search',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. nathan',
+		description: 'Matches the name or email',
+		displayOptions: { show: show(['getInstructorCandidates']) },
+		routing: { send: { type: 'query', property: 'search' } },
+	},
+	{
+		displayName: 'Links (JSON)',
+		name: 'links',
+		type: 'json',
+		default: '[\n  {\n    "title": "Workbook",\n    "permalink": "https://example.com/workbook",\n    "enabled": "yes",\n    "new_tab": "yes"\n  }\n]',
+		required: true,
+		description:
+			"The full list of links. Each has a title and permalink, and optionally enabled and new_tab ('yes' or 'no'). Links left out are removed.",
+		displayOptions: { show: show(['updateLinks']) },
+	},
+	{
+		displayName: 'Filters',
+		name: 'catalogFilters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		displayOptions: { show: show(['getCatalog']) },
+		options: [
+			{
+				displayName: 'Enrolled Only',
+				name: 'type',
+				type: 'boolean',
+				default: true,
+				description: 'Whether to list only courses the connected user is enrolled in',
+				routing: { send: { type: 'query', property: 'type', value: '={{ $value ? "enrolled" : undefined }}' } },
+			},
+			{
+				displayName: 'Search',
+				name: 'search',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. onboarding',
+				description: 'Matches the course title',
+				routing: { send: { type: 'query', property: 'search' } },
+			},
+		],
+	},
+	...getManyFields(show(['getCatalog', 'getComments'])),
+	...getManyFields(show(['getInstructorCandidates', 'getPublished']), { paginated: false }),
 	{
 		displayName: 'Title',
 		name: 'title',
@@ -267,5 +461,9 @@ export const courseFields: INodeProperties[] = [
 			},
 		],
 	},
-	...outputFields(show(['create', 'get', 'getAll', 'update']), 'id', COURSE_ALL_FIELDS),
+	...outputFields(
+		show(['create', 'duplicate', 'get', 'getAll', 'getCatalog', 'update']),
+		'id',
+		COURSE_ALL_FIELDS,
+	),
 ];

@@ -361,14 +361,16 @@ export function parameterToBody(name: string, property: string): PreSendAction {
 		this: IExecuteSingleFunctions,
 		requestOptions: IHttpRequestOptions,
 	): Promise<IHttpRequestOptions> {
-		const value = await resolveIdParameter.call(this, name);
-		return {
-			...requestOptions,
-			body: {
-				...((requestOptions.body as IDataObject) ?? {}),
-				[property]: decodeURIComponent(value),
-			},
-		};
+		const value = decodeURIComponent(await resolveIdParameter.call(this, name));
+		const body = { ...((requestOptions.body as IDataObject) ?? {}) };
+		// A dotted property ('lesson.parent_id') goes into a nested object, like routing.send does
+		const [parent, child] = property.split('.');
+		if (child) {
+			body[parent] = { ...((body[parent] as IDataObject) ?? {}), [child]: value };
+		} else {
+			body[property] = value;
+		}
+		return { ...requestOptions, body };
 	};
 }
 
@@ -438,5 +440,26 @@ export function parameterToQuery(name: string, property: string): PreSendAction 
 			...requestOptions,
 			qs: { ...((requestOptions.qs as IDataObject) ?? {}), [property]: decodeURIComponent(value) },
 		};
+	};
+}
+
+/**
+ * preSend factory: takes comma-separated IDs in their new order and sends
+ * `indexes` as ID → position (0 first), the shape the re-index routes read.
+ */
+export function idOrderToIndexes(name: string): PreSendAction {
+	return async function (
+		this: IExecuteSingleFunctions,
+		requestOptions: IHttpRequestOptions,
+	): Promise<IHttpRequestOptions> {
+		const ids = String(this.getNodeParameter(name, ''))
+			.split(',')
+			.map((id) => id.trim())
+			.filter((id) => id !== '');
+		const indexes: IDataObject = {};
+		ids.forEach((id, position) => {
+			indexes[id] = position;
+		});
+		return { ...requestOptions, body: { ...((requestOptions.body as IDataObject) ?? {}), indexes } };
 	};
 }
