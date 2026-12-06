@@ -1,5 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { operationRouting } from '../../shared/routing';
+import { jsonToBody, operationRouting } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['community'], operation });
 
@@ -11,6 +11,43 @@ export const communityOperations: INodeProperties = {
 	displayOptions: { show: { resource: ['community'] } },
 	options: [
 		{
+			name: 'Get App Variables',
+			value: 'getAppVars',
+			action: 'Get community app variables',
+			description:
+				'Get the settings the portal app starts with for the connected user: features, permissions, URLs and labels',
+			routing: operationRouting({ method: 'GET', path: '/options/app-vars' }),
+		},
+		{
+			name: 'Get Feed Links',
+			value: 'getFeedLinks',
+			action: 'Get community feed links',
+			description:
+				'List the custom links shown beside the main feed. Community admins get disabled ones too, unless View Only is on.',
+			routing: operationRouting({ method: 'GET', path: '/feeds/links', rootProperty: 'links' }),
+		},
+		{
+			name: 'Get Menu Items',
+			value: 'getMenuItems',
+			action: 'Get community menu items',
+			description: "List the portal's sidebar and profile menu items as the connected user sees them",
+			routing: operationRouting({ method: 'GET', path: '/options/menu-items' }),
+		},
+		{
+			name: 'Get Sidebar Menu HTML',
+			value: 'getSidebarMenuHtml',
+			action: 'Get community sidebar menu HTML',
+			description: "Get the portal sidebar's rendered HTML for the connected user",
+			routing: operationRouting({ method: 'GET', path: '/options/sidebar-menu-html' }),
+		},
+		{
+			name: 'Get Welcome Banner',
+			value: 'getWelcomeBanner',
+			action: 'Get community welcome banner',
+			description: 'Get the welcome banner shown above the feed to the connected user, if any',
+			routing: operationRouting({ method: 'GET', path: '/feeds/welcome-banner' }),
+		},
+		{
 			name: 'Search',
 			value: 'search',
 			action: 'Search community',
@@ -18,11 +55,42 @@ export const communityOperations: INodeProperties = {
 				'Search posts, comments, people, spaces and courses at once, as the connected user sees them. Returns the matches grouped by type.',
 			routing: operationRouting({ method: 'GET', path: '/search', rootProperty: 'results' }),
 		},
+		{
+			name: 'Update Feed Links',
+			value: 'updateFeedLinks',
+			action: 'Update community feed links',
+			description:
+				'Replace the custom links shown beside the main feed. Needs community admin rights.',
+			routing: operationRouting({
+				method: 'POST',
+				path: '/feeds/links',
+				preSend: [jsonToBody('links', 'links')],
+			}),
+		},
 	],
 	default: 'search',
 };
 
 export const communityFields: INodeProperties[] = [
+	{
+		displayName: 'View Only',
+		name: 'viewOnly',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to return only the enabled links members see, even for an admin',
+		displayOptions: { show: show(['getFeedLinks']) },
+		routing: { send: { type: 'query', property: 'scope', value: '={{ $value ? "view" : undefined }}' } },
+	},
+	{
+		displayName: 'Links (JSON)',
+		name: 'links',
+		type: 'json',
+		default: '[]',
+		required: true,
+		description:
+			"The full list of links, in the shape Get Feed Links returns. Each has a title and permalink. Links left out are removed.",
+		displayOptions: { show: show(['updateFeedLinks']) },
+	},
 	{
 		displayName: 'Query',
 		name: 'q',
