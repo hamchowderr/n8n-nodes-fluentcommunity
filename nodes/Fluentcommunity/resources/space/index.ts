@@ -18,6 +18,18 @@ export const spaceOperations: INodeProperties = {
 	displayOptions: { show: { resource: ['space'] } },
 	options: [
 		{
+			name: 'Add Paywall',
+			value: 'addPaywall',
+			action: 'Add space paywall',
+			description:
+				'Sell access to a space or course through a published FluentCart product. Needs FluentCart and the right to edit its products.',
+			routing: operationRouting({
+				method: 'POST',
+				path: '/cart/spaces/{spaceId}/paywalls',
+				rootProperty: 'paywall',
+			}),
+		},
+		{
 			name: 'Create',
 			value: 'create',
 			action: 'Create space',
@@ -28,6 +40,14 @@ export const spaceOperations: INodeProperties = {
 				rootProperty: 'space',
 				simplifyFields: SPACE_SIMPLE_FIELDS,
 			}),
+		},
+		{
+			name: 'Create Paywall Product',
+			value: 'createPaywallProduct',
+			action: 'Create space paywall product',
+			description:
+				'Create a published one-time digital FluentCart product to use as a paywall. Needs FluentCart and the right to create its products.',
+			routing: operationRouting({ method: 'POST', path: '/cart/products/create', rootProperty: 'product' }),
 		},
 		{
 			name: 'Delete',
@@ -145,6 +165,14 @@ export const spaceOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Get Paywalls',
+			value: 'getPaywalls',
+			action: 'Get space paywalls',
+			description:
+				'List the FluentCart products that unlock a space or course, with their prices and checkout links. Needs FluentCart.',
+			routing: operationRouting({ method: 'GET', path: '/cart/spaces/{spaceId}/paywalls' }),
+		},
+		{
 			name: 'Join',
 			value: 'join',
 			action: 'Join space',
@@ -165,6 +193,21 @@ export const spaceOperations: INodeProperties = {
 			action: 'Mark space as seen',
 			description: "Clear the space's unread marker for the connected user",
 			routing: operationRouting({ method: 'POST', path: '/spaces/{spaceSlug}/mark-seen' }),
+		},
+		{
+			name: 'Remove Paywall',
+			value: 'removePaywall',
+			action: 'Remove space paywall',
+			description: 'Stop selling access to a space or course through a FluentCart product. Needs FluentCart.',
+			routing: operationRouting({ method: 'DELETE', path: '/cart/spaces/{spaceId}/paywalls' }),
+		},
+		{
+			name: 'Search Paywall Products',
+			value: 'searchPaywallProducts',
+			action: 'Search space paywall products',
+			description:
+				'Find published FluentCart products that can be used as a paywall (up to 20). Needs FluentCart.',
+			routing: operationRouting({ method: 'GET', path: '/cart/products/search', rootProperty: 'products' }),
 		},
 		{
 			name: 'Update',
@@ -314,6 +357,55 @@ export const spaceFields: INodeProperties[] = [
 		},
 	},
 	{ ...spaceIdLocator, description: 'The space, by its numeric ID', displayOptions: { show: show(['deleteById', 'updateById']) } },
+	{
+		...spaceIdLocator,
+		description: 'The space or course, by its numeric ID',
+		displayOptions: { show: show(['addPaywall', 'getPaywalls', 'removePaywall']) },
+	},
+	{
+		displayName: 'Product ID',
+		name: 'cartProductId',
+		type: 'number',
+		default: 0,
+		required: true,
+		placeholder: 'e.g. 42',
+		description: 'The FluentCart product ID, from Search Paywall Products',
+		displayOptions: { show: show(['addPaywall', 'removePaywall']) },
+		routing: { send: { type: 'body', property: 'cart_product_id' } },
+	},
+	{
+		displayName: 'Search',
+		name: 'productSearch',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. membership',
+		description: 'Matches the product title. Empty lists the first 20.',
+		displayOptions: { show: show(['searchPaywallProducts']) },
+		routing: { send: { type: 'query', property: 'search' } },
+	},
+	{
+		displayName: 'Title',
+		name: 'productTitle',
+		type: 'string',
+		default: '',
+		required: true,
+		placeholder: 'e.g. Makers Club Membership',
+		description: "The product's name",
+		displayOptions: { show: show(['createPaywallProduct']) },
+		routing: { send: { type: 'body', property: 'title' } },
+	},
+	{
+		displayName: 'Price',
+		name: 'price',
+		type: 'number',
+		typeOptions: { minValue: 0, numberPrecision: 2 },
+		default: 0,
+		required: true,
+		placeholder: 'e.g. 49.99',
+		description: "The one-time price in the shop's currency",
+		displayOptions: { show: show(['createPaywallProduct']) },
+		routing: { send: { type: 'body', property: 'price' } },
+	},
 	{
 		displayName: 'New Posts',
 		name: 'newPosts',

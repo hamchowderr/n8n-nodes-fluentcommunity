@@ -8,7 +8,9 @@ import { courseLessonFields, courseLessonOperations } from './resources/courseLe
 import { courseSectionFields, courseSectionOperations } from './resources/courseSection';
 import { courseStudentFields, courseStudentOperations } from './resources/courseStudent';
 import { insightFields, insightOperations } from './resources/insight';
+import { mediaFields, mediaOperations } from './resources/media';
 import { memberFields, memberOperations } from './resources/member';
+import { migrationFields, migrationOperations } from './resources/migration';
 import { notificationFields, notificationOperations } from './resources/notification';
 import { postFields, postOperations } from './resources/post';
 import { settingFields, settingOperations } from './resources/setting';
@@ -59,7 +61,9 @@ export class Fluentcommunity implements INodeType {
 					{ name: 'Course Section', value: 'courseSection' },
 					{ name: 'Course Student', value: 'courseStudent' },
 					{ name: 'Insight', value: 'insight' },
+					{ name: 'Media', value: 'media' },
 					{ name: 'Member', value: 'member' },
+					{ name: 'Migration', value: 'migration' },
 					{ name: 'Notification', value: 'notification' },
 					{ name: 'Post', value: 'post' },
 					{ name: 'Setting', value: 'setting' },
@@ -85,8 +89,12 @@ export class Fluentcommunity implements INodeType {
 			...courseStudentFields,
 			insightOperations,
 			...insightFields,
+			mediaOperations,
+			...mediaFields,
 			memberOperations,
 			...memberFields,
+			migrationOperations,
+			...migrationFields,
 			notificationOperations,
 			...notificationFields,
 			postOperations,
