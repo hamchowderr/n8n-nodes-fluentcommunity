@@ -1,5 +1,6 @@
 import type { INodeProperties } from 'n8n-workflow';
 import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
+import { postLocator } from '../../shared/descriptions';
 
 /** Fields kept by 'Simplified': what happened, about which post, by whom, and the read state. */
 const NOTIFICATION_SIMPLE_FIELDS = [
@@ -53,11 +54,44 @@ export const notificationOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Get Unread',
+			value: 'getUnread',
+			action: 'Get unread notifications',
+			description: "List the connected user's 50 newest unread notifications",
+			routing: operationRouting({
+				method: 'GET',
+				path: '/notifications/unread',
+				rootProperty: 'notifications',
+				simplifyFields: NOTIFICATION_SIMPLE_FIELDS,
+			}),
+		},
+		{
 			name: 'Mark All as Read',
 			value: 'markAllRead',
 			action: 'Mark all notifications as read',
 			description: "Mark every one of the connected user's notifications as read",
 			routing: operationRouting({ method: 'POST', path: '/notifications/mark-all-read' }),
+		},
+		{
+			name: 'Mark Post Notifications as Read',
+			value: 'markPostRead',
+			action: 'Mark post notifications as read',
+			description: "Mark every one of the connected user's notifications about a post as read",
+			routing: operationRouting({
+				method: 'POST',
+				path: '/notifications/mark-read/{postId}/by-feed-id',
+			}),
+		},
+		{
+			name: 'Mark Thread as Read',
+			value: 'markThreadRead',
+			action: 'Mark notification thread as read',
+			description:
+				"Mark a notification as read, with the connected user's other notifications about the same post",
+			routing: operationRouting({
+				method: 'POST',
+				path: '/notifications/mark-read/{notificationId}',
+			}),
 		},
 		{
 			name: 'Mark as Read',
@@ -83,9 +117,25 @@ export const notificationFields: INodeProperties[] = [
 		default: '',
 		required: true,
 		placeholder: 'e.g. 42',
-		displayOptions: { show: show(['markRead']) },
+		displayOptions: { show: show(['markRead', 'markThreadRead']) },
 	},
+	{ ...postLocator, displayOptions: { show: show(['markPostRead']) } },
 	...getManyFields(show(['getAll'])),
+	...getManyFields(show(['getUnread']), { paginated: false }),
+	{
+		displayName: 'Type',
+		name: 'notificationType',
+		description: 'Mentions of the connected user, or activity they follow',
+		type: 'options',
+		options: [
+			{ name: 'All', value: 'all' },
+			{ name: 'Following', value: 'following', description: 'Everything except mentions' },
+			{ name: 'Mentioned', value: 'mentioned', description: 'Posts and comments that mention the user' },
+		],
+		default: 'all',
+		displayOptions: { show: show(['getUnread']) },
+		routing: { send: { type: 'query', property: 'notification_type' } },
+	},
 	{
 		displayName: 'Filters',
 		name: 'filters',
@@ -120,5 +170,5 @@ export const notificationFields: INodeProperties[] = [
 			},
 		],
 	},
-	...outputFields(show(['getAll']), 'id', NOTIFICATION_ALL_FIELDS),
+	...outputFields(show(['getAll', 'getUnread']), 'id', NOTIFICATION_ALL_FIELDS),
 ];
