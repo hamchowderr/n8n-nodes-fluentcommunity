@@ -371,3 +371,27 @@ export function parameterToBody(name: string, property: string): PreSendAction {
 		};
 	};
 }
+
+/**
+ * preSend factory: turns a comma-separated text parameter, e.g. "12, 15",
+ * into a list in the request body under `property`. Numbers by default;
+ * pass `numeric: false` to keep the entries as text (slugs).
+ */
+export function idListToBody(name: string, property: string, numeric = true): PreSendAction {
+	return async function (
+		this: IExecuteSingleFunctions,
+		requestOptions: IHttpRequestOptions,
+	): Promise<IHttpRequestOptions> {
+		const raw = this.getNodeParameter(name, '') as string | number | Array<string | number>;
+		const entries = (Array.isArray(raw) ? raw : String(raw).split(','))
+			.map((entry) => String(entry).trim())
+			.filter((entry) => entry !== '');
+		return {
+			...requestOptions,
+			body: {
+				...((requestOptions.body as IDataObject) ?? {}),
+				[property]: numeric ? entries.map(Number) : entries,
+			},
+		};
+	};
+}
