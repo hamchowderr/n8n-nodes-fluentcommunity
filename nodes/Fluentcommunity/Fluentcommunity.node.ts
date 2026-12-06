@@ -7,9 +7,11 @@ import { courseFields, courseOperations } from './resources/course';
 import { courseLessonFields, courseLessonOperations } from './resources/courseLesson';
 import { courseSectionFields, courseSectionOperations } from './resources/courseSection';
 import { courseStudentFields, courseStudentOperations } from './resources/courseStudent';
+import { insightFields, insightOperations } from './resources/insight';
 import { memberFields, memberOperations } from './resources/member';
 import { notificationFields, notificationOperations } from './resources/notification';
 import { postFields, postOperations } from './resources/post';
+import { settingFields, settingOperations } from './resources/setting';
 import { spaceFields, spaceOperations } from './resources/space';
 import { spaceGroupFields, spaceGroupOperations } from './resources/spaceGroup';
 import { spaceMemberFields, spaceMemberOperations } from './resources/spaceMember';
@@ -56,9 +58,11 @@ export class Fluentcommunity implements INodeType {
 					{ name: 'Course Lesson', value: 'courseLesson' },
 					{ name: 'Course Section', value: 'courseSection' },
 					{ name: 'Course Student', value: 'courseStudent' },
+					{ name: 'Insight', value: 'insight' },
 					{ name: 'Member', value: 'member' },
 					{ name: 'Notification', value: 'notification' },
 					{ name: 'Post', value: 'post' },
+					{ name: 'Setting', value: 'setting' },
 					{ name: 'Space', value: 'space' },
 					{ name: 'Space Group', value: 'spaceGroup' },
 					{ name: 'Space Member', value: 'spaceMember' },
@@ -79,12 +83,16 @@ export class Fluentcommunity implements INodeType {
 			...courseSectionFields,
 			courseStudentOperations,
 			...courseStudentFields,
+			insightOperations,
+			...insightFields,
 			memberOperations,
 			...memberFields,
 			notificationOperations,
 			...notificationFields,
 			postOperations,
 			...postFields,
+			settingOperations,
+			...settingFields,
 			spaceOperations,
 			...spaceFields,
 			spaceGroupOperations,
