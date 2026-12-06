@@ -1111,6 +1111,12 @@
 	},
 	{
 		"m": "POST",
+		"p": "/fluent-player/video-content/{media_id}",
+		"module": "media",
+		"pro": false
+	},
+	{
+		"m": "POST",
 		"p": "/fluent-player/video-upload",
 		"module": "media",
 		"pro": false
@@ -1244,6 +1250,24 @@
 	{
 		"m": "GET",
 		"p": "/migrations/buddypress/status",
+		"module": "migrations",
+		"pro": false
+	},
+	{
+		"m": "GET",
+		"p": "/migrations/learndash/courses",
+		"module": "migrations",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/migrations/learndash/courses/{id}/structure",
+		"module": "migrations",
+		"pro": false
+	},
+	{
+		"m": "POST",
+		"p": "/migrations/learndash/courses/{id}/students",
 		"module": "migrations",
 		"pro": false
 	},
