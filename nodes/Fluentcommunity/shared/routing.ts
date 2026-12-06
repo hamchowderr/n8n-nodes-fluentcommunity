@@ -395,3 +395,48 @@ export function idListToBody(name: string, property: string, numeric = true): Pr
 		};
 	};
 }
+
+/**
+ * preSend factory: parses a JSON parameter (text or already an object) and
+ * puts it in the request body under `property`.
+ */
+export function jsonToBody(name: string, property: string): PreSendAction {
+	return async function (
+		this: IExecuteSingleFunctions,
+		requestOptions: IHttpRequestOptions,
+	): Promise<IHttpRequestOptions> {
+		const raw = this.getNodeParameter(name, '') as unknown;
+		let value: unknown = raw;
+		if (typeof raw === 'string') {
+			try {
+				value = raw.trim() === '' ? undefined : JSON.parse(raw);
+			} catch {
+				throw new NodeOperationError(this.getNode(), `The '${name}' parameter isn't valid JSON`, {
+					description: 'Fix the JSON and run the node again.',
+					itemIndex: itemIndexOf(this),
+				});
+			}
+		}
+		return {
+			...requestOptions,
+			body: { ...((requestOptions.body as IDataObject) ?? {}), [property]: value },
+		};
+	};
+}
+
+/**
+ * preSend factory: puts a parameter's value (a resource locator's extracted
+ * value, or a plain value) into the query string under `property`.
+ */
+export function parameterToQuery(name: string, property: string): PreSendAction {
+	return async function (
+		this: IExecuteSingleFunctions,
+		requestOptions: IHttpRequestOptions,
+	): Promise<IHttpRequestOptions> {
+		const value = await resolveIdParameter.call(this, name);
+		return {
+			...requestOptions,
+			qs: { ...((requestOptions.qs as IDataObject) ?? {}), [property]: decodeURIComponent(value) },
+		};
+	};
+}
