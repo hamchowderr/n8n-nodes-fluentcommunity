@@ -123,6 +123,19 @@ export const commentOperations: INodeProperties = {
 				simplifyFields: COMMENT_SIMPLE_FIELDS,
 			}),
 		},
+		{
+			name: 'Update Settings',
+			value: 'updateSettings',
+			action: 'Update comment settings',
+			description:
+				'Pin or unpin a top-level comment on its post. Needs a moderator; pinning unpins the post\'s other pinned comment.',
+			routing: operationRouting({
+				method: 'PATCH',
+				path: '/feeds/{postId}/comments/{commentId}',
+				rootProperty: 'comment',
+				simplifyFields: COMMENT_SIMPLE_FIELDS,
+			}),
+		},
 	],
 	default: 'get',
 };
@@ -141,14 +154,32 @@ export const commentFields: INodeProperties[] = [
 				'getReactions',
 				'removeReaction',
 				'update',
+				'updateSettings',
 			]),
 		},
 	},
 	{
 		...commentLocator,
 		displayOptions: {
-			show: show(['addReaction', 'delete', 'get', 'getReactions', 'removeReaction', 'update']),
+			show: show([
+				'addReaction',
+				'delete',
+				'get',
+				'getReactions',
+				'removeReaction',
+				'update',
+				'updateSettings',
+			]),
 		},
+	},
+	{
+		displayName: 'Pinned',
+		name: 'isSticky',
+		type: 'boolean',
+		default: true,
+		description: 'Whether to pin the comment to the top of the post\'s comments',
+		displayOptions: { show: show(['updateSettings']) },
+		routing: { send: { type: 'body', property: 'is_sticky', value: '={{ $value ? 1 : 0 }}' } },
 	},
 	{ ...commentText, displayOptions: { show: show(['create', 'update']) } },
 	{
@@ -172,7 +203,11 @@ export const commentFields: INodeProperties[] = [
 	},
 	// The comments route is not paginated: Limit only trims the output.
 	...getManyFields(show(['getAll']), { paginated: false }),
-	...outputFields(show(['create', 'get', 'getAll', 'update']), 'id', COMMENT_ALL_FIELDS),
+	...outputFields(
+		show(['create', 'get', 'getAll', 'update', 'updateSettings']),
+		'id',
+		COMMENT_ALL_FIELDS,
+	),
 	...getManyFields(show(['getReactions']), { paginated: false }),
 	...outputFields(show(['getReactions']), 'id', REACTION_ALL_FIELDS),
 ];
