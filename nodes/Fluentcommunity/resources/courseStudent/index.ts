@@ -2,6 +2,7 @@ import type { INodeProperties } from 'n8n-workflow';
 import { SORT_DIRECTION_OPTIONS, courseLocator, userLocator } from '../../shared/descriptions';
 import {
 	getManyFields,
+	idListToBody,
 	operationRouting,
 	parameterToBody,
 	outputFields,
@@ -72,6 +73,18 @@ export const courseStudentOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Get Non-Students',
+			value: 'getNonStudents',
+			action: 'Get users not enrolled in course',
+			description:
+				'Find users who are not students of a course, to enroll. Returns at most 100 matches.',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/admin/courses/{courseId}/users/search',
+				rootProperty: 'users.data',
+			}),
+		},
+		{
 			name: 'Remove',
 			value: 'remove',
 			action: 'Remove course student',
@@ -91,6 +104,18 @@ export const courseStudentOperations: INodeProperties = {
 				path: '/admin/courses/{courseId}/students/{userId}/progress',
 			}),
 		},
+		{
+			name: 'Schedule',
+			value: 'schedule',
+			action: 'Schedule course student',
+			description:
+				'Enroll a user in a course that opens for them on a later date. More than one user at a time needs FluentCommunity Pro.',
+			routing: operationRouting({
+				method: 'POST',
+				path: '/admin/courses/{courseId}/students/schedule',
+				preSend: [idListToBody('userIds', 'user_ids')],
+			}),
+		},
 	],
 	default: 'add',
 };
@@ -98,10 +123,50 @@ export const courseStudentOperations: INodeProperties = {
 export const courseStudentFields: INodeProperties[] = [
 	{
 		...courseLocator,
-		displayOptions: { show: show(['add', 'getAll', 'remove', 'resetProgress']) },
+		displayOptions: {
+			show: show(['add', 'getAll', 'getNonStudents', 'remove', 'resetProgress', 'schedule']),
+		},
 	},
 	{ ...userLocator, displayOptions: { show: show(['add', 'remove', 'resetProgress']) } },
+	{
+		displayName: 'User IDs',
+		name: 'userIds',
+		type: 'string',
+		default: '',
+		required: true,
+		placeholder: 'e.g. 4',
+		description:
+			'WordPress user ID to enroll. Several comma-separated IDs need FluentCommunity Pro.',
+		displayOptions: { show: show(['schedule']) },
+	},
+	{
+		displayName: 'Starts At',
+		name: 'startsAt',
+		type: 'dateTime',
+		default: '',
+		required: true,
+		description: "When the course opens for the user, in the site's time zone",
+		displayOptions: { show: show(['schedule']) },
+		routing: {
+			send: {
+				type: 'body',
+				property: 'starts_at',
+				value: '={{ DateTime.fromISO(String($value)).toFormat("yyyy-LL-dd HH:mm:ss") }}',
+			},
+		},
+	},
+	{
+		displayName: 'Search',
+		name: 'search',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. nathan',
+		description: 'Matches the display name, and the email for WordPress admins',
+		displayOptions: { show: show(['getNonStudents']) },
+		routing: { send: { type: 'query', property: 'search' } },
+	},
 	...getManyFields(show(['getAll'])),
+	...getManyFields(show(['getNonStudents']), { paginated: false }),
 	{
 		displayName: 'Filters',
 		name: 'filters',

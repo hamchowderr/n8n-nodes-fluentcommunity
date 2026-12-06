@@ -5,7 +5,12 @@ import {
 	SECTION_SIMPLE_FIELDS,
 	sectionLocator,
 } from '../../shared/descriptions';
-import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
+import {
+	getManyFields,
+	idOrderToIndexes,
+	operationRouting,
+	outputFields,
+} from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['courseSection'], operation });
 
@@ -24,6 +29,18 @@ export const courseSectionOperations: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['courseSection'] } },
 	options: [
+		{
+			name: 'Copy to Course',
+			value: 'copy',
+			action: 'Copy course section to course',
+			description: 'Copy a section with its lessons from one course to the end of another',
+			routing: operationRouting({
+				method: 'PUT',
+				path: '/admin/courses/{courseId}/copy-section',
+				rootProperty: 'section',
+				simplifyFields: SECTION_SIMPLE_FIELDS,
+			}),
+		},
 		{
 			name: 'Create',
 			value: 'create',
@@ -72,6 +89,43 @@ export const courseSectionOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Reorder',
+			value: 'reorder',
+			action: 'Reorder course sections',
+			description: "Set the order of a course's sections",
+			routing: operationRouting({
+				method: 'PATCH',
+				path: '/admin/courses/{courseId}/sections/indexes',
+				rootProperty: 'sections',
+				simplifyFields: SECTION_SIMPLE_FIELDS,
+				preSend: [idOrderToIndexes('sectionIds')],
+			}),
+		},
+		{
+			name: 'Reorder Lessons',
+			value: 'reorderLessons',
+			action: 'Reorder lessons in course section',
+			description: 'Set the order of the lessons in a section',
+			routing: operationRouting({
+				method: 'PATCH',
+				path: '/admin/courses/{courseId}/sections/{sectionId}/indexes',
+				rootProperty: 'lessons',
+				preSend: [idOrderToIndexes('lessonIds')],
+			}),
+		},
+		{
+			name: 'Replace',
+			value: 'replace',
+			action: 'Replace course section',
+			description: "Set a section's title and status together",
+			routing: operationRouting({
+				method: 'PUT',
+				path: '/admin/courses/{courseId}/sections/{sectionId}',
+				rootProperty: 'topic',
+				simplifyFields: SECTION_SIMPLE_FIELDS,
+			}),
+		},
+		{
 			name: 'Update',
 			value: 'update',
 			action: 'Update course section',
@@ -90,9 +144,83 @@ export const courseSectionOperations: INodeProperties = {
 export const courseSectionFields: INodeProperties[] = [
 	{
 		...courseLocator,
-		displayOptions: { show: show(['create', 'delete', 'get', 'getAll', 'update']) },
+		displayOptions: {
+			show: show(['create', 'delete', 'get', 'getAll', 'reorder', 'reorderLessons', 'replace', 'update']),
+		},
 	},
-	{ ...sectionLocator, displayOptions: { show: show(['delete', 'get', 'update']) } },
+	{
+		...courseLocator,
+		description: 'The course to copy the section into',
+		displayOptions: { show: show(['copy']) },
+	},
+	{
+		...sectionLocator,
+		displayOptions: { show: show(['delete', 'get', 'reorderLessons', 'replace', 'update']) },
+	},
+	{
+		displayName: 'Source Course ID',
+		name: 'fromCourseId',
+		type: 'number',
+		default: 0,
+		required: true,
+		placeholder: 'e.g. 7',
+		description: 'The course the section is in now',
+		displayOptions: { show: show(['copy']) },
+		routing: body('from_course_id'),
+	},
+	{
+		displayName: 'Source Section ID',
+		name: 'sourceSectionId',
+		type: 'number',
+		default: 0,
+		required: true,
+		placeholder: 'e.g. 12',
+		description: 'The section to copy',
+		displayOptions: { show: show(['copy']) },
+		routing: body('section_id'),
+	},
+	{
+		displayName: 'Section IDs',
+		name: 'sectionIds',
+		type: 'string',
+		default: '',
+		required: true,
+		placeholder: 'e.g. 12, 10, 11',
+		description: 'Comma-separated section IDs in their new order, first at the top',
+		displayOptions: { show: show(['reorder']) },
+	},
+	{
+		displayName: 'Lesson IDs',
+		name: 'lessonIds',
+		type: 'string',
+		default: '',
+		required: true,
+		placeholder: 'e.g. 31, 30, 32',
+		description: 'Comma-separated lesson IDs in their new order, first at the top',
+		displayOptions: { show: show(['reorderLessons']) },
+	},
+	{
+		displayName: 'Title',
+		name: 'title',
+		description: "The section's name",
+		type: 'string',
+		default: '',
+		required: true,
+		placeholder: 'e.g. Getting Started',
+		displayOptions: { show: show(['replace']) },
+		routing: body('title'),
+	},
+	{
+		displayName: 'Status',
+		name: 'status',
+		description: 'Whether students see the section',
+		type: 'options',
+		options: STATUS_OPTIONS,
+		default: 'published',
+		required: true,
+		displayOptions: { show: show(['replace']) },
+		routing: body('status'),
+	},
 	{
 		displayName: 'Title',
 		name: 'title',
@@ -134,7 +262,7 @@ export const courseSectionFields: INodeProperties[] = [
 	},
 	...getManyFields(show(['getAll']), { paginated: false }),
 	...outputFields(
-		show(['create', 'get', 'getAll', 'update']),
+		show(['copy', 'create', 'get', 'getAll', 'reorder', 'replace', 'update']),
 		'id',
 		[...COURSE_CONTENT_ALL_FIELDS, 'lessons'].sort(),
 	),

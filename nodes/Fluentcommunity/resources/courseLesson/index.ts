@@ -25,6 +25,17 @@ export const courseLessonOperations: INodeProperties = {
 	displayOptions: { show: { resource: ['courseLesson'] } },
 	options: [
 		{
+			name: 'Complete',
+			value: 'complete',
+			action: 'Complete course lesson',
+			description:
+				'Mark a lesson completed or not completed for the connected user, who must be enrolled',
+			routing: operationRouting({
+				method: 'PUT',
+				path: '/courses/{courseId}/lessons/{lessonId}/completion',
+			}),
+		},
+		{
 			name: 'Create',
 			value: 'create',
 			action: 'Create course lesson',
@@ -46,6 +57,18 @@ export const courseLessonOperations: INodeProperties = {
 				method: 'DELETE',
 				path: '/admin/courses/{courseId}/lessons/{lessonId}',
 				deleted: true,
+			}),
+		},
+		{
+			name: 'Duplicate',
+			value: 'duplicate',
+			action: 'Duplicate course lesson',
+			description: 'Copy a lesson, as a draft right after the original',
+			routing: operationRouting({
+				method: 'POST',
+				path: '/admin/courses/{courseId}/lessons/{lessonId}/duplicate',
+				rootProperty: 'lesson',
+				simplifyFields: LESSON_SIMPLE_FIELDS,
 			}),
 		},
 		{
@@ -73,6 +96,54 @@ export const courseLessonOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Get by Slug',
+			value: 'getBySlug',
+			action: 'Get course lesson by slug',
+			description:
+				'Retrieve a published lesson as the connected user sees it, by the course and lesson slugs in its address',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/courses/{courseSlug}/lessons/{lessonSlug}/by-slug',
+				rootProperty: 'lesson',
+			}),
+		},
+		{
+			name: 'Mark Video Watched',
+			value: 'markVideoWatched',
+			action: 'Mark course lesson video watched',
+			description:
+				"Record how much of a lesson's required video the connected user watched",
+			routing: operationRouting({
+				method: 'POST',
+				path: '/courses/{courseId}/lessons/{lessonId}/video-watched',
+			}),
+		},
+		{
+			name: 'Move',
+			value: 'move',
+			action: 'Move course lesson',
+			description: 'Move a lesson to another section of the same course',
+			routing: operationRouting({
+				method: 'PUT',
+				path: '/admin/courses/{courseId}/move-lesson',
+				preSend: [parameterToBody('lessonId', 'lesson_id'), parameterToBody('sectionId', 'section_id')],
+			}),
+		},
+		{
+			name: 'Replace',
+			value: 'replace',
+			action: 'Replace course lesson',
+			description:
+				"Set a lesson's title, section, status and content together. Its featured image is cleared.",
+			routing: operationRouting({
+				method: 'PUT',
+				path: '/admin/courses/{courseId}/lessons/{lessonId}',
+				rootProperty: 'lesson',
+				simplifyFields: LESSON_SIMPLE_FIELDS,
+				preSend: [parameterToBody('sectionId', 'lesson.parent_id')],
+			}),
+		},
+		{
 			name: 'Update',
 			value: 'update',
 			action: 'Update course lesson',
@@ -92,14 +163,134 @@ export const courseLessonOperations: INodeProperties = {
 export const courseLessonFields: INodeProperties[] = [
 	{
 		...courseLocator,
-		displayOptions: { show: show(['create', 'delete', 'get', 'getAll', 'update']) },
+		displayOptions: {
+			show: show([
+				'complete',
+				'create',
+				'delete',
+				'duplicate',
+				'get',
+				'getAll',
+				'markVideoWatched',
+				'move',
+				'replace',
+				'update',
+			]),
+		},
 	},
 	{
 		...sectionLocator,
 		description: 'The section the lesson goes in',
 		displayOptions: { show: show(['create']) },
 	},
-	{ ...lessonLocator, displayOptions: { show: show(['delete', 'get', 'update']) } },
+	{
+		...sectionLocator,
+		description: 'The section to move the lesson to',
+		displayOptions: { show: show(['move']) },
+	},
+	{
+		...sectionLocator,
+		description: 'The section the lesson is in. Pick another section to move it.',
+		displayOptions: { show: show(['replace']) },
+	},
+	{
+		...lessonLocator,
+		displayOptions: {
+			show: show([
+				'complete',
+				'delete',
+				'duplicate',
+				'get',
+				'markVideoWatched',
+				'move',
+				'replace',
+				'update',
+			]),
+		},
+	},
+	{
+		displayName: 'Course Slug',
+		name: 'courseSlug',
+		type: 'string',
+		default: '',
+		required: true,
+		placeholder: 'e.g. getting-started',
+		description: "The slug in the course's address",
+		displayOptions: { show: show(['getBySlug']) },
+	},
+	{
+		displayName: 'Lesson Slug',
+		name: 'lessonSlug',
+		type: 'string',
+		default: '',
+		required: true,
+		placeholder: 'e.g. welcome',
+		description: "The slug in the lesson's address",
+		displayOptions: { show: show(['getBySlug']) },
+	},
+	{
+		displayName: 'State',
+		name: 'state',
+		description: 'Whether the lesson counts as done for the connected user',
+		type: 'options',
+		options: [
+			{ name: 'Completed', value: 'completed' },
+			{ name: 'Not Completed', value: 'incomplete' },
+		],
+		default: 'completed',
+		required: true,
+		displayOptions: { show: show(['complete']) },
+		routing: body('state'),
+	},
+	{
+		displayName: 'Watched Percent',
+		name: 'watchedPercent',
+		description:
+			"How much of the lesson's video was watched, from 0 to 100. It has to reach the lesson's required share.",
+		type: 'number',
+		typeOptions: { minValue: 0, maxValue: 100 },
+		default: 100,
+		required: true,
+		displayOptions: { show: show(['markVideoWatched']) },
+		routing: body('watched_percent'),
+	},
+	{
+		displayName: 'Title',
+		name: 'title',
+		description: "The lesson's name",
+		type: 'string',
+		default: '',
+		required: true,
+		placeholder: 'e.g. Welcome',
+		displayOptions: { show: show(['replace']) },
+		routing: body('lesson.title'),
+	},
+	{
+		displayName: 'Status',
+		name: 'status',
+		description: 'Whether students see the lesson',
+		type: 'options',
+		options: [
+			{ name: 'Archived', value: 'archived' },
+			{ name: 'Draft', value: 'draft' },
+			{ name: 'Published', value: 'published' },
+		],
+		default: 'published',
+		required: true,
+		displayOptions: { show: show(['replace']) },
+		routing: body('lesson.status'),
+	},
+	{
+		displayName: 'Content',
+		name: 'message',
+		description: 'The lesson body in HTML. Empty clears it.',
+		type: 'string',
+		typeOptions: { rows: 5 },
+		default: '',
+		placeholder: 'e.g. <p>Welcome to the course.</p>',
+		displayOptions: { show: show(['replace']) },
+		routing: body('lesson.message'),
+	},
 	{
 		displayName: 'Title',
 		name: 'title',
@@ -182,5 +373,9 @@ export const courseLessonFields: INodeProperties[] = [
 			},
 		],
 	},
-	...outputFields(show(['create', 'get', 'getAll', 'update']), 'id', COURSE_CONTENT_ALL_FIELDS),
+	...outputFields(
+		show(['create', 'duplicate', 'get', 'getAll', 'replace', 'update']),
+		'id',
+		COURSE_CONTENT_ALL_FIELDS,
+	),
 ];

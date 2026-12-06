@@ -110,6 +110,19 @@ export const spaceOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Get Many With Courses',
+			value: 'getAllWithCourses',
+			action: 'Get many spaces and courses',
+			description:
+				'List every space and course in the community, in sidebar order, whatever their privacy. Needs community admin rights.',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/admin/all_space_courses',
+				rootProperty: 'all_spaces',
+				simplifyFields: SPACE_SIMPLE_FIELDS,
+			}),
+		},
+		{
 			name: 'Get Menu',
 			value: 'getMenu',
 			action: 'Get space menu',
@@ -422,6 +435,10 @@ export const spaceFields: INodeProperties[] = [
 		options: optionalSpaceFields('data', true),
 	},
 	...getManyFields(show(['discover', 'getAll'])),
-	...getManyFields(show(['getJoined']), { paginated: false }),
-	...outputFields(show(['create', 'discover', 'get', 'getAll', 'getJoined']), 'id', SPACE_ALL_FIELDS),
+	...getManyFields(show(['getAllWithCourses', 'getJoined']), { paginated: false }),
+	...outputFields(
+		show(['create', 'discover', 'get', 'getAll', 'getAllWithCourses', 'getJoined']),
+		'id',
+		SPACE_ALL_FIELDS,
+	),
 ];
