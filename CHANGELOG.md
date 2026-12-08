@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (2026-12-08)
+
+Changes from n8n's review for verified community nodes. The FluentCommunity node and the trigger are now version 1.1; existing workflows stay on version 1 and run unchanged.
+
+- Community › Search returns one item per match (type in `result_type`) and has Return All and Limit instead of Page and Per Type.
+- Insight › Get Card has Return All and Limit for the rows of table cards instead of Page and Per Page. Export Card always exported every row; its Page and Per Page are gone. Compare adds Same Period Last Year.
+- Optional parameters moved into Options, Filters, Additional Fields or Update Fields across Community, Course, Course Lesson, Course Student, Insight, Media, Member, Migration, Notification, Post, Setting, Space, Space Group and Space Member.
+- FluentCommunity Trigger: the New Post space filter is under Options. The note about what the trigger can see moved to the README and the credential.
+
 ## 0.3.0 (2026-12-06)
 
 The node now covers the whole free FluentCommunity REST API: 194 operations for 191 of its 197 free routes. The other six need Pro in practice (invitations, cloud storage settings).
