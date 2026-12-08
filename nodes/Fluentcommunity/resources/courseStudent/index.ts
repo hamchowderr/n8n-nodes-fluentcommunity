@@ -4,8 +4,9 @@ import {
 	getManyFields,
 	idListToBody,
 	operationRouting,
-	parameterToBody,
 	outputFields,
+	parameterToBody,
+	versionedCollection,
 } from '../../shared/routing';
 
 /** Fields kept by 'Simplify' for students: the profile fields and course progress (a percentage). */
@@ -155,16 +156,22 @@ export const courseStudentFields: INodeProperties[] = [
 			},
 		},
 	},
-	{
-		displayName: 'Search',
-		name: 'search',
-		type: 'string',
-		default: '',
-		placeholder: 'e.g. nathan',
-		description: 'Matches the display name, and the email for WordPress admins',
-		displayOptions: { show: show(['getNonStudents']) },
-		routing: { send: { type: 'query', property: 'search' } },
-	},
+	...versionedCollection(
+		show(['getNonStudents']),
+		{ displayName: 'Filters', name: 'filters', placeholder: 'Add Filter' },
+		[
+			{
+				displayName: 'Search',
+				name: 'search',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. nathan',
+				description: 'Matches the display name, and the email for WordPress admins',
+				displayOptions: { show: show(['getNonStudents']) },
+				routing: { send: { type: 'query', property: 'search' } },
+			},
+		],
+	),
 	...getManyFields(show(['getAll'])),
 	...getManyFields(show(['getNonStudents']), { paginated: false }),
 	{

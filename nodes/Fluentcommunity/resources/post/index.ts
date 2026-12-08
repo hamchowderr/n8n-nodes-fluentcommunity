@@ -19,8 +19,9 @@ import {
 	getManyFields,
 	idListToBody,
 	operationRouting,
-	parameterToBody,
 	outputFields,
+	parameterToBody,
+	versionedCollection,
 } from '../../shared/routing';
 import { binaryPropertyField, binaryToMultipart } from '../../shared/upload';
 
@@ -387,27 +388,39 @@ export const postFields: INodeProperties[] = [
 		displayOptions: { show: show(['getChanges']) },
 		routing: { send: { type: 'query', property: 'since' } },
 	},
-	{
-		displayName: 'Scope',
-		name: 'context',
-		type: 'string',
-		default: 'global',
-		placeholder: 'e.g. space-product-updates',
-		description:
-			"'global' for every post the connected user can see, 'space-' plus a space slug for one space, or 'user-' plus a user ID for one member's posts",
-		displayOptions: { show: show(['getChanges']) },
-		routing: { send: { type: 'query', property: 'context' } },
-	},
-	{
-		displayName: 'Since',
-		name: 'since',
-		type: 'dateTime',
-		default: '',
-		description:
-			'Return posts changed after this time. FluentCommunity looks back at most 5 minutes; empty means the last minute.',
-		displayOptions: { show: show(['getLiveUpdates']) },
-		routing: { send: { type: 'query', property: 'since', value: '={{ $value || undefined }}' } },
-	},
+	...versionedCollection(
+		show(['getChanges']),
+		{ displayName: 'Options', name: 'options', placeholder: 'Add Option' },
+		[
+			{
+				displayName: 'Scope',
+				name: 'context',
+				type: 'string',
+				default: 'global',
+				placeholder: 'e.g. space-product-updates',
+				description:
+					"'global' for every post the connected user can see, 'space-' plus a space slug for one space, or 'user-' plus a user ID for one member's posts",
+				displayOptions: { show: show(['getChanges']) },
+				routing: { send: { type: 'query', property: 'context' } },
+			},
+		],
+	),
+	...versionedCollection(
+		show(['getLiveUpdates']),
+		{ displayName: 'Options', name: 'options', placeholder: 'Add Option' },
+		[
+			{
+				displayName: 'Since',
+				name: 'since',
+				type: 'dateTime',
+				default: '',
+				description:
+					'Return posts changed after this time. FluentCommunity looks back at most 5 minutes; empty means the last minute.',
+				displayOptions: { show: show(['getLiveUpdates']) },
+				routing: { send: { type: 'query', property: 'since', value: '={{ $value || undefined }}' } },
+			},
+		],
+	),
 	{
 		displayName: 'URL',
 		name: 'url',

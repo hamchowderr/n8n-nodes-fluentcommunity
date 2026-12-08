@@ -3,6 +3,7 @@ import {
 	NodeOperationError,
 	type IDataObject,
 	type INodeExecutionData,
+	type INodeProperties,
 	type INodeType,
 	type INodeTypeDescription,
 	type IPollFunctions,
@@ -83,6 +84,17 @@ export function advance(cursor: Cursor, records: IDataObject[], idField: string)
 	return next;
 }
 
+/** The New Post event's optional space filter. */
+const newPostSpace: INodeProperties = {
+	displayName: 'Space Name or ID',
+	name: 'space',
+	type: 'options',
+	typeOptions: { loadOptionsMethod: 'getSpaces' },
+	default: '',
+	description:
+		'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
+};
+
 export class FluentcommunityTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'FluentCommunity Trigger',
@@ -92,7 +104,8 @@ export class FluentcommunityTrigger implements INodeType {
 			dark: 'file:../../icons/fluentcommunity.dark.svg',
 		},
 		group: ['trigger'],
-		version: 1,
+		version: [1, 1.1],
+		defaultVersion: 1.1,
 		subtitle: '={{$parameter["event"]}}',
 		description:
 			'Starts the workflow when a member joins, a post is published or someone joins a space',
@@ -134,21 +147,17 @@ export class FluentcommunityTrigger implements INodeType {
 				displayOptions: { show: { event: ['newSpaceMember'] } },
 			},
 			{
-				displayName: 'Space Name or ID',
-				name: 'space',
-				type: 'options',
-				typeOptions: { loadOptionsMethod: 'getSpaces' },
-				default: '',
-				description:
-					'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
-				displayOptions: { show: { event: ['newPost'] } },
+				...newPostSpace,
+				displayOptions: { show: { event: ['newPost'], '@version': [1] } },
 			},
 			{
-				displayName:
-					'The trigger sees what the connected user can see. Connect a community admin to get every post and member.',
-				name: 'notice',
-				type: 'notice',
-				default: '',
+				displayName: 'Options',
+				name: 'options',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				displayOptions: { show: { event: ['newPost'], '@version': [{ _cnd: { gte: 1.1 } }] } },
+				options: [newPostSpace],
 			},
 		],
 	};
@@ -162,7 +171,9 @@ export class FluentcommunityTrigger implements INodeType {
 		if (eventName === 'newSpaceMember') {
 			space = spaceSegment(this, this.getNodeParameter('spaceSlug', '', { extractValue: true }));
 		} else if (eventName === 'newPost') {
-			space = String(this.getNodeParameter('space', '') ?? '').trim();
+			// Version 1.1 moved the space filter into 'Options'
+			const name = this.getNode().typeVersion >= 1.1 ? 'options.space' : 'space';
+			space = String(this.getNodeParameter(name, '') ?? '').trim();
 		}
 
 		const staticData = this.getWorkflowStaticData('node');

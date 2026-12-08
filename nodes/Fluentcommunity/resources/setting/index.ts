@@ -1,5 +1,5 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
-import { idListToBody, jsonToBody, operationRouting } from '../../shared/routing';
+import { idListToBody, jsonToBody, operationRouting, versionedCollection } from '../../shared/routing';
 import { binaryPropertyField, binaryToMultipart } from '../../shared/upload';
 
 const show = (operation: string[]) => ({ resource: ['setting'], operation });
@@ -301,16 +301,22 @@ export const settingFields: INodeProperties[] = [
 		displayOptions: { show: show(['changePortalSlug']) },
 		routing: { send: { type: 'body', property: 'new_slug' } },
 	},
-	{
-		displayName: 'Target',
-		name: 'target',
-		type: 'string',
-		default: 'hub',
-		placeholder: 'e.g. hub',
-		description: "Where FluentHub registers the server. 'hub' unless FluentHub documents another target.",
-		displayOptions: { show: show(['enableMcpHub']) },
-		routing: { send: { type: 'body', property: 'target' } },
-	},
+	...versionedCollection(
+		show(['enableMcpHub']),
+		{ displayName: 'Options', name: 'options', placeholder: 'Add Option' },
+		[
+			{
+				displayName: 'Target',
+				name: 'target',
+				type: 'string',
+				default: 'hub',
+				placeholder: 'e.g. hub',
+				description: "Where FluentHub registers the server. 'hub' unless FluentHub documents another target.",
+				displayOptions: { show: show(['enableMcpHub']) },
+				routing: { send: { type: 'body', property: 'target' } },
+			},
+		],
+	),
 	{
 		displayName: 'Type',
 		name: 'type',

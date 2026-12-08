@@ -11,6 +11,7 @@ import {
 	operationRouting,
 	outputFields,
 	parameterToBody,
+	versionedCollection,
 } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['courseLesson'], operation });
@@ -280,17 +281,23 @@ export const courseLessonFields: INodeProperties[] = [
 		displayOptions: { show: show(['replace']) },
 		routing: body('lesson.status'),
 	},
-	{
-		displayName: 'Content',
-		name: 'message',
-		description: 'The lesson body in HTML. Empty clears it.',
-		type: 'string',
-		typeOptions: { rows: 5 },
-		default: '',
-		placeholder: 'e.g. <p>Welcome to the course.</p>',
-		displayOptions: { show: show(['replace']) },
-		routing: body('lesson.message'),
-	},
+	...versionedCollection(
+		show(['replace']),
+		{ displayName: 'Additional Fields', name: 'additionalFields', placeholder: 'Add Field' },
+		[
+			{
+				displayName: 'Content',
+				name: 'message',
+				description: 'The lesson body in HTML. Empty clears it.',
+				type: 'string',
+				typeOptions: { rows: 5 },
+				default: '',
+				placeholder: 'e.g. <p>Welcome to the course.</p>',
+				displayOptions: { show: show(['replace']) },
+				routing: body('lesson.message'),
+			},
+		],
+	),
 	{
 		displayName: 'Title',
 		name: 'title',

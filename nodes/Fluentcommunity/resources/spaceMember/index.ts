@@ -10,6 +10,7 @@ import {
 	operationRouting,
 	parameterToBody,
 	parameterToQuery,
+	versionedCollection,
 } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['spaceMember'], operation });
@@ -76,16 +77,22 @@ export const spaceMemberFields: INodeProperties[] = [
 	{ ...spaceLocator, displayOptions: { show: show(['add', 'getAll', 'remove']) } },
 	{ ...userLocator, displayOptions: { show: show(['add', 'remove']) } },
 	{ ...spaceIdLocator, displayOptions: { show: show(['getNonMembers']) } },
-	{
-		displayName: 'Search',
-		name: 'search',
-		type: 'string',
-		default: '',
-		placeholder: 'e.g. nathan',
-		description: 'Matches the display name, or the email for admins who can list users',
-		displayOptions: { show: show(['getNonMembers']) },
-		routing: { send: { type: 'query', property: 'search' } },
-	},
+	...versionedCollection(
+		show(['getNonMembers']),
+		{ displayName: 'Filters', name: 'filters', placeholder: 'Add Filter' },
+		[
+			{
+				displayName: 'Search',
+				name: 'search',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. nathan',
+				description: 'Matches the display name, or the email for admins who can list users',
+				displayOptions: { show: show(['getNonMembers']) },
+				routing: { send: { type: 'query', property: 'search' } },
+			},
+		],
+	),
 	...getManyFields(show(['getNonMembers']), { paginated: false }),
 	{
 		displayName: 'Role',

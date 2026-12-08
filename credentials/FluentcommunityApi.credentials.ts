@@ -44,7 +44,8 @@ export class FluentcommunityApi implements ICredentialType {
 			default: '',
 			required: true,
 			placeholder: 'e.g. nathan',
-			description: 'The WordPress username (the login name, not the email address)',
+			description:
+				'The WordPress username (the login name, not the email address). The node and the trigger see only what this user can see, so connect a community admin to get every post and member.',
 		},
 		{
 			displayName: 'Application Password',

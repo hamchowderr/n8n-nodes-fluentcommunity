@@ -463,3 +463,180 @@ export function idOrderToIndexes(name: string): PreSendAction {
 		return { ...requestOptions, body: { ...((requestOptions.body as IDataObject) ?? {}), indexes } };
 	};
 }
+
+/**
+ * Light versioning (node version 1.1). Version 1.1 moved optional top-level
+ * parameters into collections, as n8n's review asks. Version 1 keeps the
+ * old parameters so saved workflows run unchanged.
+ */
+export const V1_ONLY = { '@version': [1] };
+export const FROM_V1_1 = { '@version': [{ _cnd: { gte: 1.1 } }] };
+
+/**
+ * Moves optional top-level parameters into a collection from version 1.1.
+ * Returns the old parameters (shown on version 1 only) and the collection
+ * that holds them (shown from version 1.1), with the same routing.
+ */
+export function versionedCollection(
+	show: NonNullable<IDisplayOptions['show']>,
+	collection: { displayName: string; name: string; placeholder: string },
+	fields: INodeProperties[],
+): INodeProperties[] {
+	return [
+		...fields.map((field) => ({ ...field, displayOptions: { show: { ...show, ...V1_ONLY } } })),
+		{
+			...collection,
+			type: 'collection',
+			default: {},
+			displayOptions: { show: { ...show, ...FROM_V1_1 } },
+			options: fields
+				.map((field) => {
+					const option = { ...field };
+					delete option.displayOptions;
+					delete option.required;
+					return option;
+				})
+				.sort((a, b) => (a.displayName < b.displayName ? -1 : 1)),
+		},
+	];
+}
+
+/** Reads 'Return All' and 'Limit' inside a pagination function. */
+function wantedCount(context: IExecutePaginationFunctions): number {
+	if (context.getNodeParameter('returnAll', false) as boolean) return Number.POSITIVE_INFINITY;
+	return Math.max(1, Number(context.getNodeParameter('limit', 50)));
+}
+
+/**
+ * Pagination for Search: FluentCommunity pages every type at once
+ * (`page`, up to 20 per type and 10 pages). Turns the grouped results into
+ * one item per match, with the group it came from in `result_type`, and
+ * requests pages until no group has more or 'Limit' is reached.
+ */
+export async function paginateSearch(
+	this: IExecutePaginationFunctions,
+	requestData: DeclarativeRestApiSettings.ResultOptions,
+): Promise<INodeExecutionData[]> {
+	const wanted = wantedCount(this);
+	const perType = Math.min(SEARCH_MAX_PER_TYPE, wanted);
+	const results: INodeExecutionData[] = [];
+	for (let page = 1; page <= SEARCH_MAX_PAGE; page++) {
+		const pageItems = await this.makeRoutingRequest({
+			...requestData,
+			options: {
+				...requestData.options,
+				qs: { ...(requestData.options.qs ?? {}), page, per_type: perType },
+			},
+		});
+		const more = flattenSearchGroups(pageItems[0]?.json ?? {}, results);
+		if (!more || results.length >= wanted) break;
+	}
+	return results.slice(0, wanted);
+}
+
+export const SEARCH_MAX_PER_TYPE = 20;
+export const SEARCH_MAX_PAGE = 10;
+
+/**
+ * Adds every match in `groups` ({ posts: { items, has_more }, courses:
+ * { courses: { items, has_more }, lessons: … } }) to `results`. Returns
+ * whether any group has another page.
+ */
+export function flattenSearchGroups(groups: IDataObject, results: INodeExecutionData[]): boolean {
+	let more = false;
+	const visit = (type: string, group: unknown) => {
+		if (!group || typeof group !== 'object' || Array.isArray(group)) return;
+		const value = group as IDataObject;
+		if (Array.isArray(value.items)) {
+			for (const match of value.items as IDataObject[]) {
+				results.push({ json: { result_type: type, ...match } });
+			}
+			if (value.has_more === true) more = true;
+			return;
+		}
+		for (const [subType, subGroup] of Object.entries(value)) visit(subType, subGroup);
+	};
+	for (const [type, group] of Object.entries(groups)) visit(type, group);
+	return more;
+}
+
+/**
+ * Pagination for Get Card: table cards page their rows (`page`, `per_page`
+ * up to 100). Requests pages until every row is in or 'Limit' is reached and
+ * returns the card once, with all those rows in `data.rows`. Other cards have
+ * no rows and come back as they are.
+ */
+export async function paginateCardRows(
+	this: IExecutePaginationFunctions,
+	requestData: DeclarativeRestApiSettings.ResultOptions,
+): Promise<INodeExecutionData[]> {
+	const wanted = wantedCount(this);
+	const perPage = Math.min(PAGE_SIZE, wanted);
+	let card: INodeExecutionData | undefined;
+	const rows: unknown[] = [];
+	for (let page = 1; page <= 10_000; page++) {
+		const pageItems = await this.makeRoutingRequest({
+			...requestData,
+			options: {
+				...requestData.options,
+				qs: { ...(requestData.options.qs ?? {}), page, per_page: perPage },
+			},
+		});
+		const item = pageItems[0];
+		const data = item?.json.data as IDataObject | undefined;
+		if (!item || !data || !Array.isArray(data.rows)) return pageItems;
+		card ??= item;
+		const pageRows = data.rows as unknown[];
+		rows.push(...pageRows);
+		const total = Number(data.total ?? 0);
+		const servedPerPage = Number(data.per_page ?? perPage);
+		if (
+			rows.length >= wanted ||
+			pageRows.length === 0 ||
+			pageRows.length < servedPerPage ||
+			Number(data.page ?? page) !== page ||
+			(total > 0 && rows.length >= total)
+		) {
+			break;
+		}
+	}
+	if (!card) return [];
+	const data = { ...(card.json.data as IDataObject) };
+	delete data.page;
+	delete data.per_page;
+	data.rows = rows.slice(0, wanted) as IDataObject[];
+	return [{ ...card, json: { ...card.json, data } }];
+}
+
+/**
+ * 'Return All' + 'Limit' driven by a custom pagination function, for lists
+ * that FluentCommunity pages in its own way (Search, table cards).
+ */
+export function customGetManyFields(
+	show: NonNullable<IDisplayOptions['show']>,
+	pagination: (
+		this: IExecutePaginationFunctions,
+		requestData: DeclarativeRestApiSettings.ResultOptions,
+	) => Promise<INodeExecutionData[]>,
+): INodeProperties[] {
+	return [
+		{
+			displayName: 'Return All',
+			name: 'returnAll',
+			type: 'boolean',
+			displayOptions: { show },
+			default: false,
+			description: 'Whether to return all results or only up to a given limit',
+			routing: { send: { paginate: true }, operations: { pagination } },
+		},
+		{
+			displayName: 'Limit',
+			name: 'limit',
+			type: 'number',
+			displayOptions: { show: { ...show, returnAll: [false] } },
+			typeOptions: { minValue: 1 },
+			default: 50,
+			description: 'Max number of results to return',
+		},
+	];
+}

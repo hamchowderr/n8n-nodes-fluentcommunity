@@ -1,5 +1,13 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { jsonToBody, operationRouting } from '../../shared/routing';
+import {
+	customGetManyFields,
+	FROM_V1_1,
+	jsonToBody,
+	operationRouting,
+	paginateSearch,
+	V1_ONLY,
+	versionedCollection,
+} from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['community'], operation });
 
@@ -52,8 +60,9 @@ export const communityOperations: INodeProperties = {
 			value: 'search',
 			action: 'Search community',
 			description:
-				'Search posts, comments, people, spaces and courses at once, as the connected user sees them. Returns the matches grouped by type.',
+				"Search posts, comments, people, spaces and courses at once, as the connected user sees them. Returns one item per match, with its type in 'result_type' (version 1 of this node returns the matches grouped by type).",
 			routing: operationRouting({ method: 'GET', path: '/search', rootProperty: 'results' }),
+			// Version 1.1 adds 'Return All' and 'Limit', paged by paginateSearch
 		},
 		{
 			name: 'Update Feed Links',
@@ -71,16 +80,47 @@ export const communityOperations: INodeProperties = {
 	default: 'search',
 };
 
-export const communityFields: INodeProperties[] = [
+const searchOptions: INodeProperties[] = [
 	{
-		displayName: 'View Only',
-		name: 'viewOnly',
-		type: 'boolean',
-		default: false,
-		description: 'Whether to return only the enabled links members see, even for an admin',
-		displayOptions: { show: show(['getFeedLinks']) },
-		routing: { send: { type: 'query', property: 'scope', value: '={{ $value ? "view" : undefined }}' } },
+		displayName: 'Sort',
+		name: 'sort',
+		type: 'options',
+		options: [
+			{ name: 'Latest', value: 'latest' },
+			{ name: 'Popular', value: 'popular' },
+			{ name: 'Relevance', value: 'relevance' },
+		],
+		default: 'relevance',
+		description: 'How to order posts and comments',
+		routing: { send: { type: 'query', property: 'sort' } },
 	},
+	{
+		displayName: 'Space Slug',
+		name: 'space',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. product-updates',
+		description: 'Only posts and comments in this space',
+		routing: { send: { type: 'query', property: 'space' } },
+	},
+];
+
+export const communityFields: INodeProperties[] = [
+	...versionedCollection(
+		show(['getFeedLinks']),
+		{ displayName: 'Options', name: 'options', placeholder: 'Add Option' },
+		[
+			{
+				displayName: 'View Only',
+				name: 'viewOnly',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to return only the enabled links members see, even for an admin',
+				displayOptions: { show: show(['getFeedLinks']) },
+				routing: { send: { type: 'query', property: 'scope', value: '={{ $value ? "view" : undefined }}' } },
+			},
+		],
+	),
 	{
 		displayName: 'Links (JSON)',
 		name: 'links',
@@ -118,13 +158,14 @@ export const communityFields: INodeProperties[] = [
 		displayOptions: { show: show(['search']) },
 		routing: { send: { type: 'query', property: 'types' } },
 	},
+	...customGetManyFields({ ...show(['search']), ...FROM_V1_1 }, paginateSearch),
 	{
 		displayName: 'Options',
 		name: 'options',
 		type: 'collection',
 		placeholder: 'Add Option',
 		default: {},
-		displayOptions: { show: show(['search']) },
+		displayOptions: { show: { ...show(['search']), ...V1_ONLY } },
 		options: [
 			{
 				displayName: 'Page',
@@ -144,28 +185,16 @@ export const communityFields: INodeProperties[] = [
 				description: 'Max number of results for each type',
 				routing: { send: { type: 'query', property: 'per_type' } },
 			},
-			{
-				displayName: 'Sort',
-				name: 'sort',
-				type: 'options',
-				options: [
-					{ name: 'Latest', value: 'latest' },
-					{ name: 'Popular', value: 'popular' },
-					{ name: 'Relevance', value: 'relevance' },
-				],
-				default: 'relevance',
-				description: 'How to order posts and comments',
-				routing: { send: { type: 'query', property: 'sort' } },
-			},
-			{
-				displayName: 'Space Slug',
-				name: 'space',
-				type: 'string',
-				default: '',
-				placeholder: 'e.g. product-updates',
-				description: 'Only posts and comments in this space',
-				routing: { send: { type: 'query', property: 'space' } },
-			},
+			...searchOptions,
 		],
+	},
+	{
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add Option',
+		default: {},
+		displayOptions: { show: { ...show(['search']), ...FROM_V1_1 } },
+		options: searchOptions,
 	},
 ];

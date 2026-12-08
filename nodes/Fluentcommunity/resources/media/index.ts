@@ -1,5 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { operationRouting } from '../../shared/routing';
+import { operationRouting, versionedCollection } from '../../shared/routing';
 import { binaryPropertyField, binaryToMultipart } from '../../shared/upload';
 
 const show = (operation: string[]) => ({ resource: ['media'], operation });
@@ -79,26 +79,32 @@ export const mediaFields: INodeProperties[] = [
 		displayOptions: { show: show(['upload']) },
 		routing: body('media_kind'),
 	},
-	{
-		displayName: 'Title',
-		name: 'title',
-		type: 'string',
-		default: '',
-		placeholder: 'e.g. Episode 12',
-		description: "The audio's display title. Empty keeps the current one.",
-		displayOptions: { show: show(['updateAudio']) },
-		routing: body('title'),
-	},
-	{
-		displayName: 'Poster URL',
-		name: 'posterSrc',
-		type: 'string',
-		default: '',
-		placeholder: 'e.g. https://example.com/poster.jpg',
-		description: "The audio's poster image URL",
-		displayOptions: { show: show(['updateAudio']) },
-		routing: body('posterSrc'),
-	},
+	...versionedCollection(
+		show(['updateAudio']),
+		{ displayName: 'Additional Fields', name: 'additionalFields', placeholder: 'Add Field' },
+		[
+			{
+				displayName: 'Title',
+				name: 'title',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. Episode 12',
+				description: "The audio's display title. Empty keeps the current one.",
+				displayOptions: { show: show(['updateAudio']) },
+				routing: body('title'),
+			},
+			{
+				displayName: 'Poster URL',
+				name: 'posterSrc',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. https://example.com/poster.jpg',
+				description: "The audio's poster image URL",
+				displayOptions: { show: show(['updateAudio']) },
+				routing: body('posterSrc'),
+			},
+		],
+	),
 	{
 		displayName: 'Options',
 		name: 'playerOptions',

@@ -27,7 +27,8 @@ export class Fluentcommunity implements INodeType {
 			dark: 'file:../../icons/fluentcommunity.dark.svg',
 		},
 		group: ['transform'],
-		version: 1,
+		version: [1, 1.1],
+		defaultVersion: 1.1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description: 'Manage spaces, members, posts, comments, reactions, notifications and courses with their sections and lessons in FluentCommunity',
 		defaults: {

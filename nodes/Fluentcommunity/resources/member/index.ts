@@ -21,10 +21,12 @@ import {
 } from '../../shared/descriptions';
 import {
 	addToBody,
+	FROM_V1_1,
 	getManyFields,
 	jsonToBody,
 	operationRouting,
 	outputFields,
+	V1_ONLY,
 } from '../../shared/routing';
 
 /** preSend: the route wants the new password twice; the node asks for it once. */
@@ -227,7 +229,7 @@ export const memberOperations: INodeProperties = {
 			routing: operationRouting({
 				method: 'POST',
 				path: '/profile/{username}/notification-preferences',
-				preSend: [jsonToBody('userGlobals', 'user_globals'), jsonToBody('spacePrefs', 'space_prefs')],
+				preSend: [jsonToBody('userGlobals', 'user_globals')],
 			}),
 		},
 		{
@@ -246,6 +248,9 @@ export const memberOperations: INodeProperties = {
 	],
 	default: 'get',
 };
+
+const SPACE_PREFS_DESCRIPTION =
+	"New-post emails per space ID: 'all_member_posts' or 'admin_only_posts'. Spaces left out get none. E.g. {\"3\": \"all_member_posts\"}.";
 
 export const memberFields: INodeProperties[] = [
 	{
@@ -498,9 +503,27 @@ export const memberFields: INodeProperties[] = [
 		name: 'spacePrefs',
 		type: 'json',
 		default: '{}',
-		description:
-			"New-post emails per space ID: 'all_member_posts' or 'admin_only_posts'. Spaces left out get none. E.g. {\"3\": \"all_member_posts\"}.",
-		displayOptions: { show: show(['updateNotificationPreferences']) },
+		description: SPACE_PREFS_DESCRIPTION,
+		displayOptions: { show: { ...show(['updateNotificationPreferences']), ...V1_ONLY } },
+		routing: { send: { preSend: [jsonToBody('spacePrefs', 'space_prefs')] } },
+	},
+	{
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add Option',
+		default: {},
+		displayOptions: { show: { ...show(['updateNotificationPreferences']), ...FROM_V1_1 } },
+		options: [
+			{
+				displayName: 'Space Settings (JSON)',
+				name: 'spacePrefs',
+				type: 'json',
+				default: '{}',
+				description: SPACE_PREFS_DESCRIPTION,
+				routing: { send: { preSend: [jsonToBody('options.spacePrefs', 'space_prefs')] } },
+			},
+		],
 	},
 	...getManyFields(show(['getComments'])),
 	...getManyFields(show(['getCourses', 'getSpaces']), { paginated: false }),
