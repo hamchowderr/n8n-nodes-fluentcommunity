@@ -6,7 +6,13 @@ import {
 	spaceLocator,
 	SPACE_ALL_FIELDS,
 } from '../../shared/descriptions';
-import { getManyFields, jsonToBody, operationRouting, outputFields } from '../../shared/routing';
+import {
+	getManyFields,
+	jsonToBody,
+	operationRouting,
+	outputFields,
+	versionedCollection,
+} from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['space'], operation });
 
@@ -373,16 +379,22 @@ export const spaceFields: INodeProperties[] = [
 		displayOptions: { show: show(['addPaywall', 'removePaywall']) },
 		routing: { send: { type: 'body', property: 'cart_product_id' } },
 	},
-	{
-		displayName: 'Search',
-		name: 'productSearch',
-		type: 'string',
-		default: '',
-		placeholder: 'e.g. membership',
-		description: 'Matches the product title. Empty lists the first 20.',
-		displayOptions: { show: show(['searchPaywallProducts']) },
-		routing: { send: { type: 'query', property: 'search' } },
-	},
+	...versionedCollection(
+		show(['searchPaywallProducts']),
+		{ displayName: 'Filters', name: 'filters', placeholder: 'Add Filter' },
+		[
+			{
+				displayName: 'Search',
+				name: 'productSearch',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. membership',
+				description: 'Matches the product title. Empty lists the first 20.',
+				displayOptions: { show: show(['searchPaywallProducts']) },
+				routing: { send: { type: 'query', property: 'search' } },
+			},
+		],
+	),
 	{
 		displayName: 'Title',
 		name: 'productTitle',

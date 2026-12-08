@@ -7,11 +7,13 @@ import type {
 } from 'n8n-workflow';
 import { spaceGroupLocator, spaceIdLocator } from '../../shared/descriptions';
 import {
+	FROM_V1_1,
 	getManyFields,
 	idListToBody,
 	operationRouting,
 	outputFields,
 	parameterToBody,
+	V1_ONLY,
 } from '../../shared/routing';
 
 /** Fields kept by 'Simplified' for a space group. The nested `spaces` list is left out. */
@@ -232,7 +234,7 @@ export const spaceGroupFields: INodeProperties[] = [
 		typeOptions: { rows: 2 },
 		default: '',
 		placeholder: 'e.g. Courses and study spaces',
-		displayOptions: { show: show(['update']) },
+		displayOptions: { show: { ...show(['update']), ...V1_ONLY } },
 		routing: body('description'),
 	},
 	{
@@ -262,8 +264,30 @@ export const spaceGroupFields: INodeProperties[] = [
 		type: 'collection',
 		placeholder: 'Add Field',
 		default: {},
-		displayOptions: { show: show(['update']) },
+		displayOptions: { show: { ...show(['update']), ...V1_ONLY } },
 		options: [alwaysShowSpaces],
+	},
+	{
+		displayName: 'Update Fields',
+		name: 'updateFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: { show: { ...show(['update']), ...FROM_V1_1 } },
+		options: [
+			alwaysShowSpaces,
+			{
+				displayName: 'Description',
+				name: 'description',
+				description:
+					'A short description of the group. FluentCommunity 2.17.0 clears the description when this is left out; later versions keep it.',
+				type: 'string',
+				typeOptions: { rows: 2 },
+				default: '',
+				placeholder: 'e.g. Courses and study spaces',
+				routing: body('description'),
+			},
+		],
 	},
 	...getManyFields(show(['getAll']), { paginated: false }),
 	...outputFields(show(['create', 'getAll', 'update']), 'id', GROUP_ALL_FIELDS),

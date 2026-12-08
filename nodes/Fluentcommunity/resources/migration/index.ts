@@ -1,5 +1,12 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { jsonToBody, operationRouting } from '../../shared/routing';
+import {
+	addToBody,
+	FROM_V1_1,
+	jsonToBody,
+	operationRouting,
+	V1_ONLY,
+	versionedCollection,
+} from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['migration'], operation });
 
@@ -65,11 +72,17 @@ export const migrationOperations: INodeProperties = {
 			routing: operationRouting({
 				method: 'POST',
 				path: '/migrations/buddypress/start',
-				preSend: [jsonToBody('groupMenus', 'config')],
 			}),
 		},
 	],
 	default: 'getAll',
+};
+
+const GROUP_MENUS_DESCRIPTION =
+	'Which sidebar space group each BuddyPress group goes into, as { "BuddyPress group ID": space group ID }. Groups left out get the default group.';
+const RESET_DESCRIPTION = 'Whether to forget the progress of an earlier migration and start over';
+const resetRouting = {
+	send: { type: 'body' as const, property: 'reset_migration', value: '={{ $value ? "yes" : undefined }}' },
 };
 
 export const migrationFields: INodeProperties[] = [
@@ -83,32 +96,38 @@ export const migrationFields: INodeProperties[] = [
 		description: 'The LearnDash course ID, from Get LearnDash Courses',
 		displayOptions: { show: show(['migrateLearndashCourse', 'migrateLearndashStudents']) },
 	},
-	{
-		displayName: 'After User ID',
-		name: 'afterUserId',
-		type: 'number',
-		default: 0,
-		description: "Start after this user. Use 0 first, then the 'next_user_id' of the last call.",
-		displayOptions: { show: show(['migrateLearndashStudents']) },
-		routing: { send: { type: 'body', property: 'after_user_id' } },
-	},
+	...versionedCollection(
+		show(['migrateLearndashStudents']),
+		{ displayName: 'Options', name: 'options', placeholder: 'Add Option' },
+		[
+			{
+				displayName: 'After User ID',
+				name: 'afterUserId',
+				type: 'number',
+				default: 0,
+				description: "Start after this user. Use 0 first, then the 'next_user_id' of the last call.",
+				displayOptions: { show: show(['migrateLearndashStudents']) },
+				routing: { send: { type: 'body', property: 'after_user_id' } },
+			},
+		],
+	),
 	{
 		displayName: 'Group Menus (JSON)',
 		name: 'groupMenus',
 		type: 'json',
 		default: '{}',
-		description:
-			'Which sidebar space group each BuddyPress group goes into, as { "BuddyPress group ID": space group ID }. Groups left out get the default group.',
-		displayOptions: { show: show(['startBuddypress']) },
+		description: GROUP_MENUS_DESCRIPTION,
+		displayOptions: { show: { ...show(['startBuddypress']), ...V1_ONLY } },
+		routing: { send: { preSend: [jsonToBody('groupMenus', 'config')] } },
 	},
 	{
 		displayName: 'Reset Progress',
 		name: 'resetMigration',
 		type: 'boolean',
 		default: false,
-		description: 'Whether to forget the progress of an earlier migration and start over',
-		displayOptions: { show: show(['startBuddypress']) },
-		routing: { send: { type: 'body', property: 'reset_migration', value: '={{ $value ? "yes" : undefined }}' } },
+		description: RESET_DESCRIPTION,
+		displayOptions: { show: { ...show(['startBuddypress']), ...V1_ONLY } },
+		routing: resetRouting,
 	},
 	{
 		displayName: 'Delete Current Data',
@@ -117,7 +136,7 @@ export const migrationFields: INodeProperties[] = [
 		default: false,
 		description:
 			'Whether to permanently delete all existing FluentCommunity spaces, posts and members first. Needs WordPress super admin rights.',
-		displayOptions: { show: show(['startBuddypress']) },
+		displayOptions: { show: { ...show(['startBuddypress']), ...V1_ONLY } },
 		routing: { send: { type: 'body', property: 'delete_current_data', value: '={{ $value ? "yes" : undefined }}' } },
 	},
 	{
@@ -128,7 +147,49 @@ export const migrationFields: INodeProperties[] = [
 		required: true,
 		placeholder: 'e.g. DELETE',
 		description: "Type DELETE to confirm 'Delete Current Data'",
-		displayOptions: { show: { ...show(['startBuddypress']), deleteCurrentData: [true] } },
+		displayOptions: { show: { ...show(['startBuddypress']), ...V1_ONLY, deleteCurrentData: [true] } },
 		routing: { send: { type: 'body', property: 'delete_current_data_confirmation' } },
+	},
+	{
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add Option',
+		default: {},
+		displayOptions: { show: { ...show(['startBuddypress']), ...FROM_V1_1 } },
+		options: [
+			{
+				displayName: 'Delete Current Data',
+				name: 'deleteConfirmation',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. DELETE',
+				description:
+					'Type DELETE to permanently delete all existing FluentCommunity spaces, posts and members first. Needs WordPress super admin rights.',
+				routing: {
+					send: {
+						type: 'body',
+						property: 'delete_current_data_confirmation',
+						preSend: [addToBody({ delete_current_data: 'yes' })],
+					},
+				},
+			},
+			{
+				displayName: 'Group Menus (JSON)',
+				name: 'groupMenus',
+				type: 'json',
+				default: '{}',
+				description: GROUP_MENUS_DESCRIPTION,
+				routing: { send: { preSend: [jsonToBody('options.groupMenus', 'config')] } },
+			},
+			{
+				displayName: 'Reset Progress',
+				name: 'resetMigration',
+				type: 'boolean',
+				default: false,
+				description: RESET_DESCRIPTION,
+				routing: resetRouting,
+			},
+		],
 	},
 ];

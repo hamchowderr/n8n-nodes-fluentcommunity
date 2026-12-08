@@ -1,5 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
-import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
+import { getManyFields, operationRouting, outputFields, versionedCollection } from '../../shared/routing';
 import { postLocator } from '../../shared/descriptions';
 
 /** Fields kept by 'Simplified': what happened, about which post, by whom, and the read state. */
@@ -122,20 +122,26 @@ export const notificationFields: INodeProperties[] = [
 	{ ...postLocator, displayOptions: { show: show(['markPostRead']) } },
 	...getManyFields(show(['getAll'])),
 	...getManyFields(show(['getUnread']), { paginated: false }),
-	{
-		displayName: 'Type',
-		name: 'notificationType',
-		description: 'Mentions of the connected user, or activity they follow',
-		type: 'options',
-		options: [
-			{ name: 'All', value: 'all' },
-			{ name: 'Following', value: 'following', description: 'Everything except mentions' },
-			{ name: 'Mentioned', value: 'mentioned', description: 'Posts and comments that mention the user' },
+	...versionedCollection(
+		show(['getUnread']),
+		{ displayName: 'Filters', name: 'filters', placeholder: 'Add Filter' },
+		[
+			{
+				displayName: 'Type',
+				name: 'notificationType',
+				description: 'Mentions of the connected user, or activity they follow',
+				type: 'options',
+				options: [
+					{ name: 'All', value: 'all' },
+					{ name: 'Following', value: 'following', description: 'Everything except mentions' },
+					{ name: 'Mentioned', value: 'mentioned', description: 'Posts and comments that mention the user' },
+				],
+				default: 'all',
+				displayOptions: { show: show(['getUnread']) },
+				routing: { send: { type: 'query', property: 'notification_type' } },
+			},
 		],
-		default: 'all',
-		displayOptions: { show: show(['getUnread']) },
-		routing: { send: { type: 'query', property: 'notification_type' } },
-	},
+	),
 	{
 		displayName: 'Filters',
 		name: 'filters',

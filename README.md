@@ -184,6 +184,8 @@ The node can be used as a tool by n8n AI agents. Every field has a description t
 
 The trigger checks FluentCommunity on the schedule you set and starts the workflow once for each new record. The first check after you activate the workflow only records where to start, so older records don't start it.
 
+The trigger sees what the credential's user can see. Connect a community admin to get every post and member.
+
 Fields marked FluentCommunity Pro (post topics) need the Pro add-on on your site; everything else works on the free plugin.
 
 ---
@@ -228,6 +230,8 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 - **Members and users.** The Member picker finds community profiles by username. Adding someone to a space or course uses the User picker, which takes a WordPress user ID, so you can add users who have no community profile yet.
 - **Update Space** returns FluentCommunity's reply: a message and the space's address, which shows the new slug if you changed it. Use **Get** to read the saved space.
 - **Update Member** takes the WordPress user ID, as the API does. A member's `user_id` field holds it.
+- **Search** returns one item per match, with its type (`posts`, `comments`, `people`, `spaces`, `courses`, `lessons`) in `result_type`. FluentCommunity gives at most 200 matches per type.
+- **Insight › Get Card** returns the card once. On table cards, **Return All** and **Limit** set how many rows come back in `data.rows`. **Export Card** always exports every row.
 - The node and trigger see what the credential's user can see. Posts in spaces the user hasn't joined, and posts by blocked members, are left out.
 
 ---

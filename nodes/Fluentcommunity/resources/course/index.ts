@@ -10,6 +10,7 @@ import {
 	jsonToBody,
 	operationRouting,
 	outputFields,
+	versionedCollection,
 } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['course'], operation });
@@ -279,16 +280,22 @@ export const courseFields: INodeProperties[] = [
 		description: "The slug in the course's address",
 		displayOptions: { show: show(['getBySlug']) },
 	},
-	{
-		displayName: 'Search',
-		name: 'search',
-		type: 'string',
-		default: '',
-		placeholder: 'e.g. nathan',
-		description: 'Matches the name or email',
-		displayOptions: { show: show(['getInstructorCandidates']) },
-		routing: { send: { type: 'query', property: 'search' } },
-	},
+	...versionedCollection(
+		show(['getInstructorCandidates']),
+		{ displayName: 'Filters', name: 'filters', placeholder: 'Add Filter' },
+		[
+			{
+				displayName: 'Search',
+				name: 'search',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. nathan',
+				description: 'Matches the name or email',
+				displayOptions: { show: show(['getInstructorCandidates']) },
+				routing: { send: { type: 'query', property: 'search' } },
+			},
+		],
+	),
 	{
 		displayName: 'Links (JSON)',
 		name: 'links',

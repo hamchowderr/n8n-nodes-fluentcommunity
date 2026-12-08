@@ -163,6 +163,27 @@ describe('FluentCommunity Trigger', () => {
 		expect(state).toHaveProperty(['newPost:news']);
 	});
 
+	it("reads the space from 'Options' on version 1.1", async () => {
+		const state: IDataObject = {};
+		const { ctx, request } = poller('trigger', state, [[]], {
+			event: 'newPost',
+			space: 'old',
+			'options.space': 'news',
+		});
+		const v11 = { ...ctx, getNode: () => ({ ...node, typeVersion: 1.1 }) } as IPollFunctions;
+		await trigger.poll.call(v11);
+		expect(request.mock.calls[0][1].qs).toMatchObject({ space: 'news' });
+		expect(state).toHaveProperty(['newPost:news']);
+	});
+
+	it('keeps the space filter in Options and no notice on version 1.1', () => {
+		const props = trigger.description.properties;
+		expect(props.find((p) => p.type === 'notice')).toBeUndefined();
+		const options = props.find((p) => p.name === 'options');
+		expect(options?.options?.map((o) => o.name)).toEqual(['space']);
+		expect(trigger.description.version).toEqual([1, 1.1]);
+	});
+
 	it('New Member identifies members by user ID, newest profile first', async () => {
 		const state: IDataObject = {};
 		const { ctx, request } = poller(
