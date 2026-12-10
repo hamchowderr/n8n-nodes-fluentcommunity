@@ -4,10 +4,10 @@
 
 ## What this is
 
-- n8n community node for FluentCommunity, the WordPress community, forum and course plugin by WPManageNinja. Package `n8n-nodes-fluentcommunity`, repo `hamchowderr/n8n-nodes-fluentcommunity`, MIT.
+- n8n community node for FluentCommunity, the WordPress community, forum and course plugin by WPManageNinja. Package `n8n-nodes-fluentcommunity`, repo `otaku-solutions/n8n-nodes-fluentcommunity`, MIT.
 - Target: verified community node, installable on n8n Cloud.
 - Shape: one action node (`nodes/Fluentcommunity`, declarative with programmatic hooks), one polling trigger node (`nodes/FluentcommunityTrigger`), one credential (`credentials/FluentcommunityApi.credentials.ts`).
-- Built from the same template as `hamchowderr/n8n-nodes-fluentcrm`: the shared files (`credentials/`, `nodes/*/shared/`, the trigger's poller) are copied from it, not imported, because verified nodes can't have runtime dependencies. Keep them in step: a fix in one package goes to the other.
+- Built from the same template as `otaku-solutions/n8n-nodes-fluentcrm`: the shared files (`credentials/`, `nodes/*/shared/`, the trigger's poller) are copied from it, not imported, because verified nodes can't have runtime dependencies. Keep them in step: a fix in one package goes to the other.
 
 ## Read first
 

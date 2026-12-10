@@ -9,7 +9,7 @@ Written 2026-12-02. This is the build contract for the node: every operation is 
 | WPManageNinja/fluent-community-developer-docs, `docs/restapi/` (one page per route, plus one OpenAPI 3 file per route under `public/openapi/`) | commit d6e65b5, 2026-11-26 | Route list, request and response shapes, permissions. The docs say they are source-verified and the responses are recorded from a live install. |
 | FluentCommunity free plugin from wordpress.org (`fluent-community.latest-stable.zip`) | 2.16.0 | Tiebreaker: `app/Http/Routes/api.php`, `Modules/Course/Http/course_api.php`, the controllers and `vendor/wpfluent/framework`. Every fact marked "source" below was read there. |
 | WPManageNinja n8n nodes API pack (`endpoints/fluentcommunity.tsv`, 2026-11-30) | | Route inventory in §3 and the Pro flags. |
-| `hamchowderr/n8n-nodes-fluentcrm` research and template | 2026-12-02 | Shared WPFluent rules (§1, §2) and the node design this package copies. |
+| `otaku-solutions/n8n-nodes-fluentcrm` research and template | 2026-12-02 | Shared WPFluent rules (§1, §2) and the node design this package copies. |
 
 FluentCommunity Pro was not read (not public). Pro routes are taken from the docs only.
 

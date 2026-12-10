@@ -18,7 +18,7 @@ export class FluentcommunityApi implements ICredentialType {
 		dark: 'file:../icons/fluentcommunity.dark.svg',
 	};
 
-	documentationUrl = 'https://github.com/hamchowderr/n8n-nodes-fluentcommunity#credentials';
+	documentationUrl = 'https://github.com/otaku-solutions/n8n-nodes-fluentcommunity#credentials';
 
 	properties: INodeProperties[] = [
 		{
